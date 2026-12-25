@@ -1,6 +1,6 @@
 {
   "name": "capy-journal",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-or-later",
@@ -15,7 +15,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "test": "vitest run",
-    "e2e": "playwright test",
+    "e2e": "vite build --mode tanpa --outDir dist-uji/tanpa && vite build --mode masuk --outDir dist-uji/masuk && playwright test",
     "ikon": "npx tsx alat/buat-ikon.mts",
     "potret": "npx tsx alat/potret.mts"
   },

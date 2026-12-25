@@ -21,6 +21,8 @@ export type Benda = Dasar & IsiBenda;
 export type Halaman = {
   v: 1; id: string; jurnalId: string; judul: string; tanggal: string; tema: string; susunan: NamaSusunan;
   kertas: KertasHalaman; latar: Latar; bidang: Record<string, string>; benda: Benda[]; polos: boolean;
+  /** Bagian template yang dihapus: `k:` kotak, `w:` pita, `s:` stiker bawaan. */
+  tanpa?: string[];
   dibuat: number; diubah: number; dibuang?: number;
 };
 export type Jurnal = { id: string; nama: string; warna: string; stiker: string; dibuat: number };

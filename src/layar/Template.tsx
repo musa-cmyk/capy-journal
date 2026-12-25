@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { boleh } from '../akun/akun';
 import { bahasaKini, t, type Kunci } from '../bahasa';
 import { halamanBaru } from '../model/baku';
 import type { NamaSusunan } from '../model/tipe';
@@ -17,6 +18,7 @@ export function LayarTemplate({ jurnal: awal }: { jurnal: string }) {
   useEffect(() => { if (daftar && !daftar.some((j) => j.id === jurnal)) aturJurnal(daftar[0]?.id ?? ''); }, [daftar]);
   const contoh = useMemo(() => URUTAN_SUSUNAN.map((s) => ({ ...halamanBaru({ jurnalId: '', susunan: s, tema }), id: `c${s}` })), [tema, bahasaKini()]);
   const buat = async (susunan: NamaSusunan) => {
+    if (!boleh()) return;
     try { const h = halamanBaru({ jurnalId: jurnal || 'lepas', susunan, tema }); if (tema === 'malam') h.latar = 'malam'; if (tema === 'laut') h.latar = 'awan'; await simpanHalaman(h, 0); bunyi('simpan'); pergi(`/halaman/${h.id}`); } catch { kabari(t('editor.gagal')); }
   };
   return (

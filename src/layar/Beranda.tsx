@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { t } from '../bahasa';
-import { idBaru } from '../model/baku';
+import { useEffect, useState } from 'react';
+import { boleh, perluMasuk } from '../akun/akun';
+import { bahasaKini, hariPanjang, t } from '../bahasa';
+import { hariIni, idBaru } from '../model/baku';
 import type { Jurnal } from '../model/tipe';
 import { daftarHalaman, daftarJurnal, simpanJurnal } from '../simpan/gudang';
 import { aturSetelan, useSetelan } from '../simpan/setelan';
@@ -10,7 +11,7 @@ import { Lembar, Maskot, pergi, Stiker, TombolIkon, useMuat } from '../ui/dasar'
 import { KartuHalaman } from '../ui/halaman';
 
 const WARNA = ['#d9274b', '#7cbdec', '#ffd95a', '#7fb889', '#a987d6', '#f6b98a', '#ffb3c4', '#4a5a8a'];
-export function FormJurnal({ awal, tutup, simpan }: { awal?: Jurnal; tutup: () => void; simpan: (j: Jurnal) => void }) {
+export function FormJurnal({ awal, tutup, simpan, hapus }: { awal?: Jurnal; tutup: () => void; simpan: (j: Jurnal) => void; hapus?: () => void }) {
   const [j, atur] = useState<Jurnal>(awal ?? { id: idBaru(), nama: '', warna: WARNA[4]!, stiker: 'kupu', dibuat: Date.now() });
   const kirim = () => { const nama = j.nama.trim(); if (nama) { simpan({ ...j, nama }); tutup(); } };
   return (
@@ -18,11 +19,18 @@ export function FormJurnal({ awal, tutup, simpan }: { awal?: Jurnal; tutup: () =
       <label htmlFor="nama-jurnal">{t('jurnal.nama')}</label><input id="nama-jurnal" className="isian" maxLength={28} value={j.nama} onChange={(e) => atur({ ...j, nama: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && kirim()} />
       <span className="judul-kecil">{t('jurnal.warna')}</span><div className="warna-warni">{WARNA.map((w) => <button type="button" key={w} aria-label={w} aria-pressed={j.warna === w} style={{ background: w }} onClick={() => atur({ ...j, warna: w })} />)}</div>
       <span className="judul-kecil">{t('jurnal.stiker')}</span><div className="kisi-stiker">{STIKER.map((s) => <button type="button" key={s} aria-label={s} aria-pressed={j.stiker === s} onClick={() => atur({ ...j, stiker: s })}><Stiker nama={s} /></button>)}</div>
+      {hapus && <button type="button" className="tombol polos" onClick={hapus}><Ikon n="hapus" />{t('jurnal.hapus')}</button>}
     </Lembar>
   );
 }
-export const Sampul = ({ j }: { j: Jurnal }) => <a className="sampul" href={`#/jurnal/${j.id}`} style={{ background: j.warna }}><span>{j.nama}</span><div><Stiker nama={j.stiker} /></div></a>;
+export const Sampul = ({ j }: { j: Jurnal }) => <a className={`sampul ${j.nama.split(/\s+/).some((k) => k.length > 7) ? 'panjang' : ''}`} href={`#/jurnal/${j.id}`} style={{ background: j.warna }}><span>{j.nama}</span><div><Stiker nama={j.stiker} /></div></a>;
 
+/** Tanggal hari ini. Berganti sendiri saat lewat tengah malam atau aplikasi dibuka lagi. */
+function HariIni() {
+  const [kini, atur] = useState(() => new Date());
+  useEffect(() => { const f = () => atur(new Date()), j = setInterval(f, 30_000); document.addEventListener('visibilitychange', f); return () => { clearInterval(j); document.removeEventListener('visibilitychange', f); }; }, []);
+  return <time className="hari-ini" dateTime={hariIni(kini)} lang={bahasaKini()}>{hariPanjang(kini)}</time>;
+}
 export function Beranda() {
   const s = useSetelan(), [tambah, bukaTambah] = useState(false);
   const [d, segarkan] = useMuat(async () => ({ jurnal: await daftarJurnal(), halaman: await daftarHalaman() }), []);
@@ -31,16 +39,17 @@ export function Beranda() {
   const perluCadangan = d.halaman.length >= 5 && Date.now() - s.cadanganTerakhir > 30 * 864e5;
   return (
     <main className="layar beranda">
-      <header className="kepala"><h1>{s.nama ? t('hai', { nama: s.nama }) : t('haiSaja')}</h1><div className="kanan"><TombolIkon ikon={s.musik ? 'musik' : 'senyap'} label={t('editor.musik')} tekan={s.musik} onClick={() => aturSetelan({ musik: !s.musik })} /></div></header>
+      <header className="kepala"><div className="salam"><h1>{s.nama ? t('hai', { nama: s.nama }) : t('haiSaja')}</h1><HariIni /></div><div className="kanan"><TombolIkon ikon={s.musik ? 'musik' : 'senyap'} label={t('editor.musik')} tekan={s.musik} onClick={() => aturSetelan({ musik: !s.musik })} /></div></header>
       <section className="pahlawan">
         {h1 ? <a className="tumpukan" href={`#/halaman/${h1.id}`} aria-label={t('beranda.lanjut')}>{h2 && <div className="belakang"><KartuHalaman halaman={h2} kunci={`b${h2.id}`} /></div>}<div className="depan"><KartuHalaman halaman={h1} kunci={`d${h1.id}`} /></div></a> : <p className="gelembung">{t('beranda.kosong')}</p>}
         <a className="teman ayun" href="#/maskot" aria-label={t('lain.maskot')}><Maskot hewan={s.maskot} /></a>
       </section>
       <section className="panel">
         <div className="dua">{h1 ? <><button type="button" className="tombol" onClick={() => pergi(`/halaman/${h1.id}`)}>{t('beranda.lanjut')}</button><button type="button" className="tombol lembut" onClick={() => pergi('/template')}>{t('beranda.baru')}</button></> : <button type="button" className="tombol" onClick={() => pergi('/template')}>{t('beranda.pertama')}</button>}</div>
+        {perluMasuk() && <div className="ingat"><span>{t('masuk.isi')}</span><button type="button" className="tombol" onClick={() => boleh()}>{t('masuk.tombol')}</button></div>}
         {perluCadangan && <div className="ingat"><span>{t('beranda.cadangkan')}</span><a href="#/cadangan">{t('beranda.cadangkanTombol')}</a></div>}
         <h2>{t('beranda.rak')}</h2>
-        <div className="rak">{d.jurnal.map((j) => <Sampul key={j.id} j={j} />)}<button type="button" className="sampul baru" onClick={() => bukaTambah(true)}><Ikon n="tambah" u={28} />{t('jurnal.tambah')}</button></div>
+        <div className="rak">{d.jurnal.map((j) => <Sampul key={j.id} j={j} />)}<button type="button" className="sampul baru" onClick={() => boleh() && bukaTambah(true)}><Ikon n="tambah" u={28} />{t('jurnal.tambah')}</button></div>
       </section>
       {tambah && <FormJurnal tutup={() => bukaTambah(false)} simpan={(j) => void simpanJurnal(j).then(segarkan)} />}
     </main>

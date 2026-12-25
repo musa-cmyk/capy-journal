@@ -73,3 +73,29 @@ test('jurnal awal mengikuti bahasa yang dipilih di layar sambutan', async ({ pag
 });
 });
 const masuk2 = async (p: import('@playwright/test').Page) => { await p.getByRole('textbox').fill('Nara'); await p.getByRole('button', { name: 'Mulai menghias' }).click(); };
+test('volume musik dan musik milik sendiri', async ({ page: p }) => {
+  await p.addInitScript(() => { const asli = AudioNode.prototype.connect as any; (AudioNode.prototype as any).connect = function (d: any, ...a: any[]) { const r = asli.call(this, d, ...a); if (d instanceof AudioDestinationNode) { const an = d.context.createAnalyser(); an.fftSize = 32768; asli.call(this, an); const w = new Float32Array(32768); ((window as any).ukur ??= []).push(() => { an.getFloatTimeDomainData(w); return Math.max(...w.map(Math.abs)); }); } return r; }; });
+  const keras = () => p.evaluate(() => (window as any).ukur[0]() as number), volume = (v: number) => p.getByRole('slider', { name: 'Volume musik' }).fill(String(v));
+  await masuk(p); await p.goto('./#/suasana');
+  await p.locator('[data-uji=lagu]').setInputFiles('tests/e2e/berkas/bukan-gambar.jpg'); await expect(p.locator('.kabar')).toContainText('tidak bisa diputar');
+  await p.locator('[data-uji=lagu]').setInputFiles('tests/e2e/berkas/lagu.wav'); const milik = p.getByRole('button', { name: 'lagu', exact: true });
+  await expect(milik).toHaveAttribute('aria-pressed', 'true'); await expect.poll(keras).toBeGreaterThan(0.15);
+  await p.waitForTimeout(3500); const biasa = await keras(); expect(biasa).toBeGreaterThan(0.15);
+  await volume(100); await p.waitForTimeout(1200); expect(await keras()).toBeGreaterThan(biasa * 2);
+  await volume(0); await p.waitForTimeout(1200); expect(await keras()).toBeLessThan(0.001);
+  await volume(30); await p.reload(); await expect(p.getByRole('slider', { name: 'Volume musik' })).toHaveValue('30'); await p.getByRole('switch', { name: 'Efek suara' }).click(); await expect.poll(keras).toBeGreaterThan(0.05);
+  await p.getByRole('button', { name: 'Hapus lagu' }).click(); await p.locator('dialog .kaki').getByRole('button', { name: 'Hapus' }).click();
+  await expect(milik).toHaveCount(0); await expect(p.locator('html')).toHaveAttribute('data-musik', 'piknik');
+});
+test('bilah atas HP mengikuti tema, dan pita bawah aplikasi terpasang sama dengan menu', async ({ page: p, request }) => {
+  const warna = () => p.locator('meta[name=theme-color]').getAttribute('content');
+  await masuk(p); expect(await warna()).toBe('#fff1f5');
+  await p.goto('./#/tema'); await p.getByRole('button', { name: 'Langit' }).click(); expect(await warna()).toBe('#e6f4fd'); await p.goto('./#/'); await p.reload(); await expect.poll(warna).toBe('#e6f4fd');
+  await expect(p.locator('.menu')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  expect((await (await request.get('./manifest.webmanifest')).json()).theme_color).toBe('#ffffff');
+});
+test('jurnal bawaan ikut berganti bahasa, jurnal yang sudah diubah tidak', async ({ page: p }) => {
+  await masuk(p); await p.getByRole('link', { name: 'Harian' }).click(); await p.getByRole('button', { name: 'Ubah jurnal' }).click(); await p.locator('#nama-jurnal').fill('Punyaku'); await p.getByRole('button', { name: 'Simpan' }).click();
+  await p.goto('./#/bahasa'); await p.getByRole('button', { name: 'English' }).click(); await expect(p.getByRole('heading', { name: 'Language' })).toBeVisible(); await p.goto('./#/'); await expect(p.locator('.sampul span')).toHaveText(['Punyaku', 'Holidays', 'Reading']);
+  expect(await p.locator('.sampul span').nth(1).evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; })).toBe(1);
+});

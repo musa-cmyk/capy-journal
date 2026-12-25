@@ -9,7 +9,7 @@ import { stikerSvg } from './stiker';
 import { susunTeks, TeksSvg } from './TeksSvg';
 
 export type Mode = 'lihat' | 'sunting' | 'contoh';
-type Prop = { halaman: Halaman; foto?: (id: string) => string | undefined; mode?: Mode; kunci?: string; sembunyi?: string };
+type Prop = { halaman: Halaman; foto?: (id: string) => string | undefined; mode?: Mode; kunci?: string; pilihHiasan?: boolean };
 const TINTA = '#3a1a2c';
 export const SUASANA = ['#ffd95a', '#ff9fb5', '#7cbdec', '#8cc498', '#a987d6'];
 const SOBEK_BAWAH = [[1, .88], [.94, .93], [.88, .87], [.8, .94], [.71, .89], [.63, .96], [.54, .9], [.45, .97], [.36, .91], [.27, .98], [.18, .92], [.09, .99], [0, .93]];
@@ -148,8 +148,23 @@ function GambarKotak({ k, h, tema, foto, mode }: { k: Kotak; h: Halaman; tema: T
   return <g data-kotak={k.id} transform={putar}><rect x={k.x} y={k.y} width={k.w} height={k.h} fill="transparent" />{isi}</g>;
 }
 
-export function HalamanSvg({ halaman: h, foto, mode = 'lihat', kunci, sembunyi }: Prop) {
-  const id = `h${(kunci ?? h.id).replace(/[^\w]/g, '')}`, tema = temaDari(h.tema), s = SUSUNAN[h.susunan] ?? SUSUNAN.kosong;
+/** Letak satu bagian halaman, dipakai untuk menandai bagian yang dipilih. */
+export function letakBagian(h: Halaman, bagian: string): { x: number; y: number; w: number; h: number; putar: number } | null {
+  const [jenis, id = ''] = [bagian[0], bagian.slice(2)], s = SUSUNAN[h.susunan] ?? SUSUNAN.kosong;
+  if (jenis === 'b') { const b = h.benda.find((x) => x.id === id); return b ? { x: b.x, y: b.y, w: Math.max(b.lebar, 28), h: Math.max(tinggiBenda(b), 28), putar: b.putar } : null; }
+  if (jenis === 'k') { const k = s.kotak.find((x) => x.id === id); return k ? { x: k.x + k.w / 2, y: k.y + k.h / 2, w: k.w, h: k.h, putar: k.putar ?? 0 } : null; }
+  if (jenis === 'w') { const w = s.washi[Number(id)]; return w ? { x: w[0] + w[2] / 2, y: w[1] + 12, w: w[2], h: 24, putar: w[3] } : null; }
+  const k = s.stiker[Number(id)];
+  return k ? { x: k[1] + k[3] / 2, y: k[2] + k[3] / 2, w: k[3], h: k[3], putar: k[4] } : null;
+}
+/** Semua bagian yang masih ada di halaman dan bisa dihapus. */
+export function daftarBagian(h: Halaman): string[] {
+  const s = SUSUNAN[h.susunan] ?? SUSUNAN.kosong, hias = h.polos ? [] : [...s.stiker.map((_, i) => `s:${i}`), ...s.washi.map((_, i) => `w:${i}`)];
+  return [...h.benda.map((b) => `b:${b.id}`).reverse(), ...[...hias, ...s.kotak.map((k) => `k:${k.id}`)].filter((b) => !h.tanpa?.includes(b))];
+}
+
+export function HalamanSvg({ halaman: h, foto, mode = 'lihat', kunci, pilihHiasan }: Prop) {
+  const id = `h${(kunci ?? h.id).replace(/[^\w]/g, '')}`, tema = temaDari(h.tema), s = SUSUNAN[h.susunan] ?? SUSUNAN.kosong, ada = (b: string) => !h.tanpa?.includes(b), sentuh = pilihHiasan ? undefined : 'none';
   const kertas = h.kertas === 'tema' && h.susunan === 'kosong' ? 'titik' : h.kertas;
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 440" width="100%" role="img" aria-label={mode === 'contoh' ? t(`susunan.${h.susunan}` as Kunci) : `${h.judul || t('tanpaJudul')}, ${tanggalPanjang(h.tanggal)}`} style={{ display: 'block' }}>
@@ -159,10 +174,10 @@ export function HalamanSvg({ halaman: h, foto, mode = 'lihat', kunci, sembunyi }
         {s.kepala > 0 && (s.kepala >= 440 ? [tema.alas, `url(#${id}p)`].map((f) => <rect key={f} width={320} height={440} fill={f} />)
           : [tema.alas, `url(#${id}p)`].map((f) => <polygon key={f} points={`0,0 320,0 ${poli(SOBEK_BAWAH, 0, 0, 320, s.kepala)}`} fill={f} />))}
         {s.panel && <polygon points={poli([[0, .05], [.12, 0], [.28, .06], [.46, .01], [.66, .06], [.84, .01], [1, .06], [.99, .96], [.8, 1], [.58, .95], [.36, 1], [.16, .95], [0, .99]], 24, s.panel[0], 272, s.panel[1])} fill="#ffffff" />}
-        {s.kotak.map((k) => <GambarKotak key={k.id} k={k} h={h} tema={tema} foto={foto} mode={mode} />)}
-        {!h.polos && s.washi.map(([x, y, w, r], i) => <g key={i} transform={`translate(${x + w / 2} ${y + 12}) rotate(${r})`} pointerEvents="none"><Washi pola={tema.washi} w={w} id={`${id}t${i}`} /></g>)}
-        {!h.polos && s.stiker.map(([ke, x, y, w, r]) => <g key={ke} transform={`rotate(${r} ${x + w / 2} ${y + w / 2})`} pointerEvents="none"><Isi svg={stikerSvg(tema.stiker[ke])} w={w} asal={100} x={x} y={y} /></g>)}
-        {h.benda.filter((b) => b.id !== sembunyi).map((b) => <g key={b.id} data-benda={b.id} transform={`translate(${b.x} ${b.y}) rotate(${b.putar})`}><rect x={-Math.max(b.lebar, 28) / 2} y={-Math.max(tinggiBenda(b), 28) / 2} width={Math.max(b.lebar, 28)} height={Math.max(tinggiBenda(b), 28)} fill="transparent" /><GambarBenda b={b} url={b.jenis === 'foto' ? foto?.(b.fotoId) : undefined} id={id} /></g>)}
+        {s.kotak.filter((k) => ada(`k:${k.id}`)).map((k) => <GambarKotak key={k.id} k={k} h={h} tema={tema} foto={foto} mode={mode} />)}
+        {!h.polos && s.washi.map(([x, y, w, r], i) => ada(`w:${i}`) && <g key={i} data-hiasan={`w:${i}`} transform={`translate(${x + w / 2} ${y + 12}) rotate(${r})`} pointerEvents={sentuh}><Washi pola={tema.washi} w={w} id={`${id}t${i}`} /></g>)}
+        {!h.polos && s.stiker.map(([ke, x, y, w, r], i) => ada(`s:${i}`) && <g key={ke} data-hiasan={`s:${i}`} transform={`rotate(${r} ${x + w / 2} ${y + w / 2})`} pointerEvents={sentuh}><rect x={x} y={y} width={w} height={w} fill="transparent" /><Isi svg={stikerSvg(tema.stiker[ke])} w={w} asal={100} x={x} y={y} /></g>)}
+        {h.benda.map((b) => <g key={b.id} data-benda={b.id} transform={`translate(${b.x} ${b.y}) rotate(${b.putar})`}><rect x={-Math.max(b.lebar, 28) / 2} y={-Math.max(tinggiBenda(b), 28) / 2} width={Math.max(b.lebar, 28)} height={Math.max(tinggiBenda(b), 28)} fill="transparent" /><GambarBenda b={b} url={b.jenis === 'foto' ? foto?.(b.fotoId) : undefined} id={id} /></g>)}
       </g>
     </svg>
   );

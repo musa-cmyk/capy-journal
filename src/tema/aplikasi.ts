@@ -43,3 +43,4 @@ export function polaCss(t: TemaAplikasi): { gambar: string; ukuran: string } {
   if (t.pola === 'garis') return { gambar: `linear-gradient(90deg,${c} 50%,transparent 50%)`, ukuran: '64px 64px' };
   return { gambar: 'none', ukuran: '64px 64px' };
 }
+export const temaAplikasi = (s: { tema: string; racikan: Racikan }): TemaAplikasi => (s.tema === 'sendiri' ? buatTema(s.racikan) : TEMA_APLIKASI[s.tema] ?? TEMA_APLIKASI.ceri!);

@@ -10,6 +10,7 @@ a{color:var(--tautan)}button,input,select,textarea{font:inherit;color:inherit}bu
 .gambar{display:block;width:100%;height:auto;overflow:visible}
 
 .wadah-latar{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.wadah-latar::after{content:'';position:absolute;inset:0 0 auto;height:calc(env(safe-area-inset-top) + 72px);background:linear-gradient(var(--dasar) env(safe-area-inset-top),transparent)}
 .latar{position:absolute;inset:-260px;animation:geser 40s linear infinite}
 .latar.diam{animation-play-state:paused}
 .latar-tema{background-color:var(--latar);background-image:var(--pola);background-size:var(--pola-ukuran);inset:-64px;animation:geser-tema 18s linear infinite}
@@ -27,6 +28,7 @@ a{color:var(--tautan)}button,input,select,textarea{font:inherit;color:inherit}bu
 .kepala{display:flex;align-items:center;gap:12px;min-height:48px}.kepala h1{flex:1;min-width:0}.kanan{display:flex;gap:8px}
 .di-latar{align-self:flex-start;padding:4px 12px;border-radius:14px;background:var(--kartu);font-size:14px;font-weight:600}
 .tengah-teks{align-self:center;text-align:center;width:fit-content;margin:12px auto 0}
+.salam{flex:1;min-width:0;display:grid;justify-items:start;gap:5px}.hari-ini{padding:2px 10px;border-radius:12px;background:var(--kartu);font-size:14px;font-weight:600}
 .kartu{background:var(--kartu);border-radius:var(--sudut);padding:18px}
 .susun{display:flex;flex-direction:column;gap:14px}
 .bulat{flex:none;width:46px;height:46px;padding:0;border:0;border-radius:23px;background:var(--kartu);color:var(--tinta);display:grid;place-items:center}
@@ -99,6 +101,12 @@ select{min-height:44px;padding:6px 12px;border:2px solid var(--tinta2);border-ra
 .editor{position:fixed;inset:0;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden}
 .editor>header{grid-row:1;display:flex;align-items:center;gap:6px;padding:max(12px,env(safe-area-inset-top)) 12px 8px}.editor>header .tombol{margin-left:auto;min-height:46px;padding:6px 15px;font-size:15px}.editor .bulat{width:44px;height:44px}.editor .lebar-saja{display:none}
 .gagal{grid-row:2;margin:0 12px 8px;padding:10px 16px;border-radius:16px;background:var(--aksen);color:var(--di-aksen);font-size:14px;font-weight:700}
+.google{display:grid;gap:10px;justify-items:center}.google .ingat,.google .kecil{width:100%}.tombol-google{width:100%;display:grid;justify-items:center;color-scheme:light}.tengah-wajah{align-self:center}.akun{display:grid;min-width:0}.akun *{overflow:hidden;text-overflow:ellipsis}.intip{width:min(100%,300px);align-self:center;box-shadow:0 10px 30px rgba(67,18,42,.24);border-radius:10px}.ingat .tombol{flex:none}p.ingat{display:block}
+
+.sampul.panjang span{font-size:15px;letter-spacing:-.03em}
+.volume{display:grid;font-weight:700;grid-template-columns:1fr auto;gap:0 10px}.volume input{grid-column:1/-1;height:44px}.lagu{display:grid;gap:4px}.lagu>div{display:flex;gap:4px;align-items:center}.lagu>div>button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 14px;border:0;border-radius:16px;background:none;font-weight:700;text-align:left}.lagu button[aria-pressed=true]{background:var(--lembut)!important;color:var(--di-lembut)}.lagu span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lagu svg{flex:none}.lagu .judul-kecil{margin:8px 0 0}
+.bisa-pilih{position:relative}.bisa-pilih i{position:absolute;right:14px;top:14px;display:grid;place-items:center;width:34px;height:34px;border-radius:17px;background:var(--kartu);color:var(--tinta)}.bisa-pilih[aria-pressed=true]{box-shadow:0 0 0 4px var(--tautan)}.bisa-pilih[aria-pressed=true] i{background:var(--utama);color:var(--di-utama)}.bilah{display:flex;gap:10px;padding:8px;border-radius:34px;background:var(--kartu)}
+.lapisan .nama{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tempat-kertas{grid-row:3;position:relative;container-type:size;display:grid;place-items:center;min-height:0;margin-bottom:26px}
 .bingkai-kertas{width:min(calc(100cqw - 24px),calc(100cqh*320/440),620px);box-shadow:0 10px 30px rgba(67,18,42,.24);border-radius:10px}
 .sunting{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;overflow:visible}.sunting>svg:first-child{border-radius:10px}.sunting [data-benda]{cursor:grab}.sunting.pena,.sunting.pena [data-benda]{cursor:crosshair}

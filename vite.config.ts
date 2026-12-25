@@ -15,7 +15,8 @@ export default defineConfig({
       manifest: {
         name: 'Capy Journal', short_name: 'Capy Journal', description: 'Jurnal yang kamu hias sendiri',
         lang: 'id', start_url: '/capy-journal/', scope: '/capy-journal/', display: 'standalone',
-        background_color: '#fff1f5', theme_color: '#ffc2d0',
+        // Android mewarnai pita bawah aplikasi terpasang dengan theme_color ini dan tidak mengikuti tema pilihan pemakai. Putih sama dengan menu bawah.
+        background_color: '#fff1f5', theme_color: '#ffffff',
         icons: [
           { src: 'ikon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'ikon-512.png', sizes: '512x512', type: 'image/png' },

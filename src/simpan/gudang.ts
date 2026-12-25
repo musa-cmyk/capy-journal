@@ -1,4 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { namaGudang } from '../akun/akun';
 import { idBaru } from '../model/baku';
 import type { Foto, Halaman, Jurnal } from '../model/tipe';
 
@@ -9,7 +10,7 @@ export interface Skema extends DBSchema {
 }
 const HARI = 864e5;
 let janji: Promise<IDBPDatabase<Skema>> | null = null;
-export const bukaGudang = () => (janji ??= openDB<Skema>('capy-journal', 1, {
+export const bukaGudang = () => (janji ??= openDB<Skema>(namaGudang(), 1, {
   upgrade(db) {
     db.createObjectStore('jurnal', { keyPath: 'id' });
     db.createObjectStore('halaman', { keyPath: 'id' }).createIndex('jurnal', 'jurnalId');

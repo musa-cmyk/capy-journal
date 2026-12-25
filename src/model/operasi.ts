@@ -8,6 +8,8 @@ export type Aksi =
   | { aksi: 'ubah'; id: string; isi: Record<string, unknown> }
   | { aksi: 'urut'; id: string; ke: 'depan' | 'belakang' | 'maju' | 'mundur' }
   | { aksi: 'hapus'; id: string }
+  | { aksi: 'buangBagian'; bagian: string[] }
+  | { aksi: 'kembalikan' }
   | { aksi: 'bidang'; kunci: string; isi: string }
   | { aksi: 'halaman'; isi: Partial<Pick<Halaman, 'judul' | 'tanggal' | 'kertas' | 'latar' | 'tema' | 'polos'>> };
 
@@ -23,6 +25,13 @@ export function terapkan(h: Halaman, a: Aksi): Halaman {
     case 'putar': return ganti(a.id, (b) => ({ ...b, putar: bulat(((a.putar % 360) + 360) % 360) }));
     case 'ubah': return ganti(a.id, (b) => ({ ...b, ...a.isi, id: b.id, jenis: b.jenis }) as Benda);
     case 'hapus': return { ...h, benda: h.benda.filter((b) => b.id !== a.id) };
+    case 'buangBagian': {
+      const bidang = { ...h.bidang }, tanpa = new Set(h.tanpa);
+      for (const b of a.bagian) if (!b.startsWith('b:')) tanpa.add(b);
+      for (const b of a.bagian) if (b.startsWith('k:')) { delete bidang[b.slice(2)]; delete bidang[`${b.slice(2)}ket`]; }
+      return { ...h, bidang, tanpa: [...tanpa], benda: h.benda.filter((b) => !a.bagian.includes(`b:${b.id}`)) };
+    }
+    case 'kembalikan': return { ...h, tanpa: [] };
     case 'bidang': return { ...h, bidang: { ...h.bidang, [a.kunci]: a.isi } };
     case 'halaman': return { ...h, ...a.isi };
     case 'urut': {

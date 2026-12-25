@@ -34,7 +34,8 @@ Dibuat oleh **musa-cmyk · Ruang Digital** · [Dukung pengembangan](https://sawe
 | Hiasan | 20 stiker, 12 maskot hewan, 8 pita washi, foto berbingkai, tulisan, coretan |
 | Template | 8 susunan, masing-masing bisa memakai 8 tema |
 | Tampilan aplikasi | 6 tema siap pakai atau warna, pola, dan huruf buatan sendiri |
-| Suasana | 3 musik latar yang menyala otomatis, latar bergerak, dan efek suara. Semuanya bisa dimatikan |
+| Suasana | 3 musik latar yang menyala otomatis, musik milik sendiri, latar bergerak, dan efek suara. Volumenya bisa diatur dan semuanya bisa dimatikan |
+| Menghapus | Pilih sendiri bagian yang dihapus: stiker, foto, kotak tulisan, atau hiasan bawaan tema |
 | Cetak | A4, F4, A5, atau ukuran bebas, 1 sampai 4 halaman per lembar, langsung atau jadi PDF |
 | Aman | Simpan otomatis, Sampah 30 hari, dan berkas cadangan |
 | Bahasa | Indonesia dan Inggris. Isi jurnal boleh bahasa apa pun |
@@ -60,11 +61,13 @@ npm ci
 npm run dev       # menjalankan di komputer sendiri
 npm test          # uji logika
 npm run build
-npm run e2e       # uji di browser, setelah build
+npm run e2e       # uji di browser
 npm run potret    # memperbarui gambar README, saat `npm run preview` berjalan
 ```
 
 Setiap perubahan di `main` diuji lalu diterbitkan ke GitHub Pages.
+
+Masuk dengan Google aktif jika `VITE_ID_KLIEN` di `.env.production` diisi ID klien web dari Google Cloud. Jika kosong, aplikasi berjalan tanpa masuk. Salinan di alamat lain harus memakai ID klien sendiri.
 
 - `src/model`: bentuk data halaman dan operasinya
 - `src/gambar`: satu komponen SVG yang dipakai untuk layar, contoh, dan cetak

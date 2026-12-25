@@ -89,8 +89,8 @@ test('penyimpanan penuh: diberi tahu, dicoba lagi, isi tidak hilang', async ({ p
   await p.reload(); await expect(p.locator('.sunting [data-benda]')).toHaveCount(1);
 });
 test('buang ke Sampah lalu pulihkan', async ({ page: p }) => {
-  await halamanBaru(p); await alat(p, 'Info'); await p.getByRole('button', { name: 'Buang halaman' }).click();
-  await p.locator('dialog .kaki').getByRole('button', { name: 'Buang halaman' }).click();
+  await halamanBaru(p); await alat(p, 'Info'); await p.getByRole('button', { name: 'Buang seluruh halaman' }).click();
+  await p.locator('dialog .kaki').getByRole('button', { name: 'Buang seluruh halaman' }).click();
   await expect(p.getByText('Jurnal ini masih kosong.')).toBeVisible();
   await p.goto('./#/sampah'); await p.getByRole('button', { name: 'Pulihkan' }).click(); await expect(p.getByText('Sampah kosong.')).toBeVisible();
   await p.goto('./#/cetak'); await expect(p.locator('.kisi-pilih button')).toHaveCount(1);
@@ -101,4 +101,23 @@ test('beberapa stiker bisa ditempel berturut-turut, lalu diatur', async ({ page:
   await expect(p.locator('.sunting [data-benda]')).toHaveCount(3);
   await p.getByRole('button', { name: 'Atur', exact: true }).click(); await p.getByRole('button', { name: 'Gandakan' }).click();
   await expect(p.locator('.sunting [data-benda]')).toHaveCount(4);
+});
+test('alat Hapus: hanya bagian yang dipilih yang hilang, dari kertas maupun daftar', async ({ page: p }) => {
+  await halamanBaru(p, 'Kolase');
+  await p.mouse.click(...(await titik(p, 100, 360))); await p.locator('textarea').fill('jangan hilang'); await p.locator('dialog').getByRole('button', { name: 'Selesai' }).click();
+  for (const n of ['kue', 'kaktus']) await p.getByRole('button', { name: `Stiker ${n}` }).click();
+  await alat(p, 'Hapus'); await expect(p.getByRole('button', { name: 'Hapus 0 bagian' })).toBeDisabled();
+  await p.mouse.click(...(await titik(p, 272, 102))); await p.mouse.click(...(await titik(p, 60, 200)));
+  await p.locator('.isi-alat .lapisan button').first().click();
+  await p.getByRole('button', { name: 'Hapus 3 bagian' }).click();
+  await expect(p.locator('.sunting [data-benda]')).toHaveCount(1); await expect(p.locator('.sunting [data-kotak=foto1]')).toHaveCount(0); await expect(p.locator('.sunting [data-hiasan="s:0"]')).toHaveCount(0);
+  await expect(kertas(p)).toContainText('jangan hilang'); await expect(p.locator('.sunting [data-kotak]')).toHaveCount(4);
+  await tersimpan(p); await p.reload(); await expect(p.locator('.sunting [data-kotak=foto1]')).toHaveCount(0);
+  await alat(p, 'Hapus'); await p.getByRole('button', { name: 'Munculkan lagi' }).click(); await expect(p.locator('.sunting [data-kotak=foto1]')).toHaveCount(1);
+});
+test('di jurnal, hanya halaman yang dipilih yang dibuang', async ({ page: p }) => {
+  for (const j of ['Satu', 'Dua', 'Tiga']) { await halamanBaru(p); await alat(p, 'Info'); await p.getByRole('textbox', { name: 'Judul halaman' }).fill(j); await tersimpan(p); await p.getByRole('button', { name: 'Selesai', exact: true }).click(); await expect(p.getByText(j)).toBeVisible(); }
+  await p.getByRole('button', { name: 'Pilih halaman yang mau dibuang' }).click(); await p.getByRole('button', { name: 'Dua' }).click();
+  await p.getByRole('button', { name: 'Buang 1 halaman' }).click(); await p.locator('dialog .kaki').getByRole('button', { name: 'Buang 1 halaman' }).click();
+  await expect(p.getByText('2 halaman', { exact: true })).toBeVisible(); await expect(p.getByText('Satu')).toBeVisible(); await expect(p.getByText('Tiga')).toBeVisible(); await expect(p.getByText('Dua')).toHaveCount(0);
 });

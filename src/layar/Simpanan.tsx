@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { boleh } from '../akun/akun';
 import { t, waktuPendek } from '../bahasa';
 import { hariIni } from '../model/baku';
 import type { Halaman } from '../model/tipe';
@@ -21,7 +22,7 @@ export function LayarCadangan() {
         <p className="kecil">{s.cadanganTerakhir ? t('cadangan.terakhir', { w: waktuPendek(s.cadanganTerakhir) }) : t('cadangan.belum')}</p>
       </section>
       <section className="kartu susun"><p>{t('cadangan.gabung')}</p>
-        <button type="button" className="tombol lembut" disabled={sibuk} onClick={() => berkas.current!.click()}><Ikon n="pulih" />{t('cadangan.buka')}</button>
+        <button type="button" className="tombol lembut" disabled={sibuk} onClick={() => boleh() && berkas.current!.click()}><Ikon n="pulih" />{t('cadangan.buka')}</button>
         <input ref={berkas} type="file" hidden data-uji="cadangan" accept=".zip,application/zip,application/octet-stream" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void jalankan(async () => t('cadangan.pulih', await bacaCadangan(f))); }} />
       </section>
     </main>
@@ -38,7 +39,7 @@ export function LayarSampah() {
   return (
     <main className="layar">
       <Kepala judul={t('lain.sampah')} ke="/lainnya" /><p className="di-latar">{t(d?.length === 0 ? 'sampah.kosong' : 'sampah.info')}</p>
-      <div className="kisi-halaman">{d?.map((h) => <div key={h.id} className="kartu-halaman"><KartuHalaman halaman={h} /><strong>{h.judul || t('tanpaJudul')}</strong><div className="tegak"><button type="button" className="tombol lembut" onClick={() => void kembalikan(h).then(segarkan)}>{t('sampah.pulihkan')}</button><button type="button" className="tombol polos" onClick={() => aturHapus(h)}>{t('sampah.selamanya')}</button></div></div>)}</div>
+      <div className="kisi-halaman">{d?.map((h) => <div key={h.id} className="kartu-halaman"><KartuHalaman halaman={h} /><strong>{h.judul || t('tanpaJudul')}</strong><div className="tegak"><button type="button" className="tombol lembut" onClick={() => boleh() && void kembalikan(h).then(segarkan)}>{t('sampah.pulihkan')}</button><button type="button" className="tombol polos" onClick={() => boleh() && aturHapus(h)}>{t('sampah.selamanya')}</button></div></div>)}</div>
       {hapus && <Tanya pesan={t('sampah.selamanyaTanya', { judul: hapus.judul || t('tanpaJudul') })} ya={t('sampah.selamanya')} tutup={() => aturHapus(null)} jalankan={() => void hapusSelamanya(hapus.id).then(segarkan)} />}
     </main>
   );

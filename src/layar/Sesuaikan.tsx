@@ -1,10 +1,11 @@
-import { bahasaKini, t, type Kunci } from '../bahasa';
+import { aturBahasa, bahasaKini, t, type Kunci } from '../bahasa';
 import { HEWAN, type Hewan } from '../model/tipe';
-import { aturSetelan, LAGU, useSetelan } from '../simpan/setelan';
+import { aturSetelan, useSetelan } from '../simpan/setelan';
+import { siapkanJurnal } from '../simpan/jurnalAwal';
 import { bunyi, bunyiMaskot } from '../suara';
 import { buatTema, polaCss, TEMA_APLIKASI, type HurufAplikasi, type PolaAplikasi, type TemaAplikasi } from '../tema/aplikasi';
 import { Ikon } from '../ui/Ikon';
-import { Kepala, Maskot, Pilihan, Saklar } from '../ui/dasar';
+import { Kepala, Maskot, Pilihan } from '../ui/dasar';
 
 const Contoh = ({ m }: { m: TemaAplikasi }) => { const p = polaCss(m); return <span className="contoh-tema" style={{ backgroundColor: m.latar, backgroundImage: p.gambar, backgroundSize: '24px 24px' }}><i style={{ background: m.kartu }} /><b style={{ background: m.utama }} /><b style={{ background: m.lembut }} /></span>; };
 const UTAMA = ['#c81e4a', '#7044ab', '#1f6fb0', '#3a7549', '#b8432a', '#d9468f', '#f2a900', '#3a1429'], ALAS = ['#fff1f5', '#ffe3ea', '#e6f4fd', '#eff8ea', '#f5effd', '#fff0e9', '#fffbe6', '#2a1638'];
@@ -45,20 +46,8 @@ export function LayarMaskot() {
 export function LayarBahasa() {
   return (
     <main className="layar sempit"><Kepala judul={t('lain.bahasa')} ke="/lainnya" />
-      <section className="kartu daftar pilih">{([['id', 'Bahasa Indonesia'], ['en', 'English']] as const).map(([b, n]) => <button type="button" key={b} lang={b} aria-pressed={bahasaKini() === b} onClick={() => aturSetelan({ bahasa: b })}>{n}{bahasaKini() === b && <Ikon n="selesai" />}</button>)}</section>
+      <section className="kartu daftar pilih">{([['id', 'Bahasa Indonesia'], ['en', 'English']] as const).map(([b, n]) => <button type="button" key={b} lang={b} aria-pressed={bahasaKini() === b} onClick={() => { aturBahasa(b); void siapkanJurnal().catch(() => {}).then(() => aturSetelan({ bahasa: b })); }}>{n}{bahasaKini() === b && <Ikon n="selesai" />}</button>)}</section>
       <p className="kartu kecil">{t('bahasa.info')}</p>
     </main>
   );
 }
-export function Suasana() {
-  const s = useSetelan();
-  return (
-    <div className="susun">
-      <Saklar label={t('editor.musik')} nilai={s.musik} ubah={(musik) => aturSetelan({ musik })} />
-      <Pilihan label={t('musik.lagu')} nilai={s.lagu} ubah={(lagu) => aturSetelan({ lagu, musik: true })} daftar={LAGU.map((l) => [l, t(`musik.${l}`)] as const)} />
-      <Saklar label={t('editor.suara')} nilai={s.suara} ubah={(suara) => aturSetelan({ suara })} />
-      <Saklar label={t('editor.gerak')} nilai={s.gerak} ubah={(gerak) => aturSetelan({ gerak })} />
-    </div>
-  );
-}
-export const LayarSuasana = () => <main className="layar sempit"><Kepala judul={t('lain.suasana')} ke="/lainnya" /><section className="kartu"><Suasana /></section><p className="kartu kecil">{t('musik.info')}</p></main>;

@@ -1,8 +1,23 @@
-import { dengarkan, setelan, type Lagu } from '../simpan/setelan';
+import { ambilLagu } from '../simpan/lagu';
+import { aturSetelan, dengarkan, LAGU, setelan, type Lagu } from '../simpan/setelan';
 
 export type NamaBunyi = 'tempel' | 'lepas' | 'pilih' | 'batal' | 'simpan';
 let ctx: AudioContext | null = null, disentuh = false;
-const konteks = () => { if (!ctx) { const K = window.AudioContext ?? (window as any).webkitAudioContext; if (K) ctx = new K(); } return ctx; };
+/** Volume 50 adalah keras bawaan; 100 kira-kira tiga kali lebih keras. */
+export const kerasDari = (v: number) => (Math.min(100, Math.max(0, v)) / 50) ** 1.5;
+let salurMusik: GainNode, salurEfek: GainNode;
+const konteks = () => {
+  if (!ctx) {
+    const K = window.AudioContext ?? (window as any).webkitAudioContext;
+    if (!K) return null;
+    ctx = new K() as AudioContext;
+    salurMusik = ctx.createGain(); salurEfek = ctx.createGain();
+    salurMusik.connect(ctx.destination); salurEfek.connect(ctx.destination);
+    aturVolume();
+  }
+  return ctx;
+};
+function aturVolume() { if (!ctx) return; salurMusik.gain.setTargetAtTime(kerasDari(setelan().volMusik), ctx.currentTime, 0.03); salurEfek.gain.setTargetAtTime(kerasDari(setelan().volSuara), ctx.currentTime, 0.03); }
 
 const NADA: Record<NamaBunyi, [mulai: number, akhir: number, jeda: number][]> = {
   tempel: [[420, 900, 0]], lepas: [[640, 380, 0]], pilih: [[520, 700, 0]], batal: [[500, 260, 0]], simpan: [[523, 523, 0], [659, 659, 0.09], [784, 784, 0.18]],
@@ -12,7 +27,7 @@ function nada(c: AudioContext, dari: number, ke: number, saat: number, lama: num
   o.type = jenis;
   o.frequency.setValueAtTime(dari, saat); o.frequency.exponentialRampToValueAtTime(ke, saat + lama * 0.6);
   g.gain.setValueAtTime(keras, saat); g.gain.exponentialRampToValueAtTime(0.001, saat + lama);
-  o.connect(g).connect(c.destination); o.start(saat); o.stop(saat + lama + 0.02);
+  o.connect(g).connect(salurEfek); o.start(saat); o.stop(saat + lama + 0.02);
 }
 export function bunyi(n: NamaBunyi) {
   if (!setelan().suara || !disentuh) return;
@@ -28,7 +43,7 @@ export function bunyiMaskot(tinggi: number) {
 // Musik latar digubah sendiri dan dimainkan langsung oleh aplikasi, tanpa berkas suara.
 const f = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 type Gubahan = { tempo: number; akor: number[][]; melodi: (number | 0)[][]; petik: OscillatorType; lama: number; keras: number; hujan?: boolean; bantal: number };
-const GUBAHAN: Record<Lagu, Gubahan> = {
+const GUBAHAN: Record<(typeof LAGU)[number], Gubahan> = {
   piknik: {
     tempo: 100, petik: 'triangle', lama: 1.1, keras: 0.075, bantal: 0.012, akor: [[48, 64, 67, 72], [45, 60, 64, 69], [41, 57, 60, 65], [43, 59, 62, 67], [48, 64, 67, 72], [52, 59, 64, 67], [41, 57, 60, 65], [43, 59, 62, 65]],
     melodi: [[76, 0, 79, 0, 84, 0, 79, 76], [72, 0, 76, 0, 81, 0, 76, 0], [77, 0, 81, 79, 77, 0, 72, 0], [74, 0, 79, 0, 74, 0, 0, 0], [76, 0, 79, 0, 88, 0, 84, 0], [83, 0, 79, 0, 76, 0, 79, 0], [81, 79, 77, 0, 76, 0, 74, 0], [72, 0, 74, 0, 71, 0, 0, 0]],
@@ -42,12 +57,13 @@ const GUBAHAN: Record<Lagu, Gubahan> = {
     melodi: [[81, 0, 0, 0, 76, 0, 0, 0], [0, 0, 77, 0, 0, 0, 72, 0], [79, 0, 0, 0, 0, 0, 76, 0], [74, 0, 0, 0, 0, 0, 0, 0], [0, 0, 84, 0, 81, 0, 0, 0], [77, 0, 0, 0, 0, 0, 0, 0], [76, 0, 0, 0, 72, 0, 0, 0], [71, 0, 0, 0, 74, 0, 0, 0]],
   },
 };
-let main: { lagu: Lagu; henti: () => void } | null = null;
-function mulaiLagu(c: AudioContext, lagu: Lagu) {
+type Main = { lagu: Lagu; henti: () => void; jeda?: () => void; lanjut?: () => void };
+let main: Main | null = null;
+function mulaiLagu(c: AudioContext, lagu: (typeof LAGU)[number]): Main {
   const g = GUBAHAN[lagu], keluar = c.createGain(), gema = c.createDelay(1), balik = c.createGain(), saring = c.createBiquadFilter();
   keluar.gain.setValueAtTime(0.0001, c.currentTime); keluar.gain.exponentialRampToValueAtTime(1, c.currentTime + 2);
   gema.delayTime.value = 0.36; balik.gain.value = 0.26; saring.type = 'lowpass'; saring.frequency.value = lagu === 'piknik' ? 3600 : 2000;
-  saring.connect(keluar); saring.connect(gema); gema.connect(balik); balik.connect(gema); balik.connect(keluar); keluar.connect(c.destination);
+  saring.connect(keluar); saring.connect(gema); gema.connect(balik); balik.connect(gema); balik.connect(keluar); keluar.connect(salurMusik);
   let derau: AudioBufferSourceNode | null = null;
   if (g.hujan) {
     const isi = c.createBuffer(1, c.sampleRate * 4, c.sampleRate), d = isi.getChannelData(0), p = c.createBiquadFilter(), k = c.createGain();
@@ -76,19 +92,33 @@ function mulaiLagu(c: AudioContext, lagu: Lagu) {
   isi();
   return { lagu, henti: () => { clearInterval(jam); keluar.gain.cancelScheduledValues(c.currentTime); keluar.gain.setTargetAtTime(0, c.currentTime, 0.12); setTimeout(() => { derau?.stop(); keluar.disconnect(); }, 700); } };
 }
+/** Lagu milik pemakai diputar berulang dari berkasnya. Dipelankan sedikit karena rekaman biasanya jauh lebih keras. */
+function mulaiMilik(c: AudioContext, lagu: Lagu): Main {
+  const a = new Audio(), g = c.createGain(), ini: Main = { lagu, henti: () => { selesai = true; g.gain.setTargetAtTime(0, c.currentTime, 0.12); setTimeout(() => { a.pause(); a.removeAttribute('src'); URL.revokeObjectURL(url); g.disconnect(); }, 500); }, jeda: () => a.pause(), lanjut: () => void a.play().catch(() => {}) };
+  let url = '', selesai = false;
+  a.loop = true; g.gain.value = 0.35;
+  c.createMediaElementSource(a).connect(g).connect(salurMusik);
+  ambilLagu(lagu.slice(6)).then((l) => {
+    if (selesai) return;
+    if (!l) { aturSetelan({ lagu: 'piknik' }); return; }
+    url = URL.createObjectURL(l.blob); a.src = url;
+    if (!document.hidden) ini.lanjut!();
+  }).catch(() => {});
+  return ini;
+}
 /** Memutar lagu, atau berhenti jika null. Tidak berbunyi sebelum layar disentuh karena dilarang browser. */
 export function aturMusik(lagu: Lagu | null) {
   if (main?.lagu === lagu) return;
   main?.henti(); main = null;
   const c = lagu && disentuh ? konteks() : null;
-  if (lagu && c) main = mulaiLagu(c, lagu);
+  if (lagu && c) main = (LAGU as readonly string[]).includes(lagu) ? mulaiLagu(c, lagu as (typeof LAGU)[number]) : mulaiMilik(c, lagu);
   document.documentElement.dataset.musik = main ? main.lagu : 'mati';
 }
-const selaras = () => aturMusik(setelan().musik ? setelan().lagu : null);
+const selaras = () => { aturVolume(); aturMusik(setelan().musik ? setelan().lagu : null); };
 export function siapkanSuara() {
   document.documentElement.dataset.musik = 'mati';
   const pertama = () => { disentuh = true; void konteks()?.resume(); selaras(); };
   for (const e of ['pointerup', 'keydown'] as const) window.addEventListener(e, pertama, { capture: true, once: true });
-  document.addEventListener('visibilitychange', () => { if (disentuh && ctx) void (document.hidden ? ctx.suspend() : ctx.resume()); });
+  document.addEventListener('visibilitychange', () => { if (!disentuh || !ctx) return; if (document.hidden) { main?.jeda?.(); void ctx.suspend(); } else { void ctx.resume(); main?.lanjut?.(); } });
   dengarkan(selaras);
 }
