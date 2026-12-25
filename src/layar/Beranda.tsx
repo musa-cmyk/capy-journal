@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { boleh, perluMasuk } from '../akun/akun';
+import { akun, boleh, keluar, perluMasuk } from '../akun/akun';
 import { bahasaKini, hariPanjang, t } from '../bahasa';
 import { hariIni, idBaru } from '../model/baku';
 import type { Jurnal } from '../model/tipe';
@@ -8,7 +8,7 @@ import { aturSetelan, useSetelan } from '../simpan/setelan';
 import { STIKER } from '../gambar/stiker';
 import { Ikon } from '../ui/Ikon';
 import { Lembar, Maskot, pergi, Stiker, TombolIkon, useMuat } from '../ui/dasar';
-import { KartuHalaman } from '../ui/halaman';
+import { RakGeser } from '../ui/RakGeser';
 
 const WARNA = ['#d9274b', '#7cbdec', '#ffd95a', '#7fb889', '#a987d6', '#f6b98a', '#ffb3c4', '#4a5a8a'];
 export function FormJurnal({ awal, tutup, simpan, hapus }: { awal?: Jurnal; tutup: () => void; simpan: (j: Jurnal) => void; hapus?: () => void }) {
@@ -32,16 +32,16 @@ function HariIni() {
   return <time className="hari-ini" dateTime={hariIni(kini)} lang={bahasaKini()}>{hariPanjang(kini)}</time>;
 }
 export function Beranda() {
-  const s = useSetelan(), [tambah, bukaTambah] = useState(false);
+  const s = useSetelan(), [tambah, bukaTambah] = useState(false), [bukaAkun, aturBukaAkun] = useState(false), a = akun();
   const [d, segarkan] = useMuat(async () => ({ jurnal: await daftarJurnal(), halaman: await daftarHalaman() }), []);
   if (!d) return <main className="layar" />;
-  const terakhir = [...d.halaman].sort((a, b) => b.diubah - a.diubah), [h1, h2] = terakhir;
+  const terakhir = [...d.halaman].sort((a, b) => b.diubah - a.diubah), [h1] = terakhir;
   const perluCadangan = d.halaman.length >= 5 && Date.now() - s.cadanganTerakhir > 30 * 864e5;
   return (
     <main className="layar beranda">
-      <header className="kepala"><div className="salam"><h1>{s.nama ? t('hai', { nama: s.nama }) : t('haiSaja')}</h1><HariIni /></div><div className="kanan"><TombolIkon ikon={s.musik ? 'musik' : 'senyap'} label={t('editor.musik')} tekan={s.musik} onClick={() => aturSetelan({ musik: !s.musik })} /></div></header>
-      <section className="pahlawan">
-        {h1 ? <a className="tumpukan" href={`#/halaman/${h1.id}`} aria-label={t('beranda.lanjut')}>{h2 && <div className="belakang"><KartuHalaman halaman={h2} kunci={`b${h2.id}`} /></div>}<div className="depan"><KartuHalaman halaman={h1} kunci={`d${h1.id}`} /></div></a> : <p className="gelembung">{t('beranda.kosong')}</p>}
+      <header className="kepala"><div className="salam"><h1>{s.nama ? t('hai', { nama: s.nama }) : t('haiSaja')}</h1><HariIni /></div><div className="kanan"><TombolIkon ikon={s.musik ? 'musik' : 'senyap'} label={t('editor.musik')} tekan={s.musik} onClick={() => aturSetelan({ musik: !s.musik })} />{a && <button type="button" className="bulat inisial" aria-label={`${t('masuk.akun')}: ${a.nama}`} title={a.nama} onClick={() => aturBukaAkun(true)}>{(a.nama || a.email).trim().charAt(0).toUpperCase()}</button>}</div></header>
+      <section className={`pahlawan ${h1 ? 'berisi' : ''}`}>
+        {h1 ? <RakGeser halaman={terakhir} /> : <p className="gelembung">{t('beranda.kosong')}</p>}
         <a className="teman ayun" href="#/maskot" aria-label={t('lain.maskot')}><Maskot hewan={s.maskot} /></a>
       </section>
       <section className="panel">
@@ -51,6 +51,7 @@ export function Beranda() {
         <h2>{t('beranda.rak')}</h2>
         <div className="rak">{d.jurnal.map((j) => <Sampul key={j.id} j={j} />)}<button type="button" className="sampul baru" onClick={() => boleh() && bukaTambah(true)}><Ikon n="tambah" u={28} />{t('jurnal.tambah')}</button></div>
       </section>
+      {bukaAkun && a && <Lembar judul={t('masuk.akun')} tutup={() => aturBukaAkun(false)} kaki={<button type="button" className="tombol" onClick={keluar}>{t('masuk.keluar')}</button>}><div className="akun"><strong>{a.nama}</strong><span className="kecil">{a.email}</span></div><p>{t('masuk.ganti')}</p></Lembar>}
       {tambah && <FormJurnal tutup={() => bukaTambah(false)} simpan={(j) => void simpanJurnal(j).then(segarkan)} />}
     </main>
   );

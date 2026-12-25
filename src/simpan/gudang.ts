@@ -58,7 +58,7 @@ export async function simpanFoto(blob: Blob, lebar: number, tinggi: number) {
   await (await bukaGudang()).put('foto', { id, blob, lebar, tinggi, dibuat: Date.now() });
   return id;
 }
-export const fotoDipakai = (h: Pick<Halaman, 'benda' | 'bidang'>) => [...h.benda.flatMap((b) => (b.jenis === 'foto' ? [b.fotoId] : [])), ...Object.values(h.bidang).flatMap((v) => (v.startsWith('foto:') ? [v.slice(5)] : []))];
+export const fotoDipakai = (h: Pick<Halaman, 'benda' | 'bidang'>) => [...h.benda.flatMap((b) => (b.jenis === 'foto' ? [b.fotoId, ...(b.asli ? [b.asli] : [])] : [])), ...Object.values(h.bidang).flatMap((v) => (v.startsWith('foto:') ? [v.slice(5)] : []))];
 /** Sampah lewat 30 hari dihapus. Foto yang tidak dipakai halaman mana pun dihapus setelah sehari. */
 export async function bersihkanSampah(sekarang = Date.now()) {
   const tx = (await bukaGudang()).transaction(['halaman', 'foto'], 'readwrite');

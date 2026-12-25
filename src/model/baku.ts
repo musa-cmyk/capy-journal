@@ -1,4 +1,4 @@
-import type { Benda, Halaman, Hewan, NamaSusunan } from './tipe';
+import type { Benda, Halaman, Hewan, NamaSusunan, Nota } from './tipe';
 
 export const idBaru = () => crypto.randomUUID();
 export const hariIni = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -15,4 +15,5 @@ export const benda = {
   foto: (fotoId: string, rasio: number): Benda => ({ ...letak(Math.min(150, Math.max(70, 190 / rasio)), -3), jenis: 'foto', fotoId, bingkai: 'polaroid', rasio }),
   washi: (pola: number): Benda => ({ ...letak(96, -8), jenis: 'washi', pola }),
   teks: (isi: string): Benda => ({ ...letak(150), jenis: 'teks', isi, huruf: 'tangan', ukuran: 22, warna: '#3a1a2c' }),
+  nota: (nota: Nota, isi: string): Benda => ({ ...letak(118, 3), jenis: 'teks', isi, huruf: 'tangan', ukuran: 20, warna: '#3a1a2c', nota }),
 };

@@ -1,7 +1,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { SUSUNAN } from '../tema/susunan';
 import { TEMA } from '../tema/template';
-import { HEWAN, KERTAS_HALAMAN, LATAR, type Foto, type Halaman, type Jurnal } from '../model/tipe';
+import { BINGKAI, HEWAN, HURUF_TEKS, KERTAS_HALAMAN, LATAR, NOTA, TEPI, type Foto, type Halaman, type Jurnal } from '../model/tipe';
 import { bukaGudang, daftarJurnal, fotoDipakai, semuaHalaman } from './gudang';
 import { aturSetelan, setelan, type Setelan } from './setelan';
 
@@ -27,10 +27,14 @@ const angka = (n: unknown): n is number => typeof n === 'number' && Number.isFin
 const teks = (s: unknown): s is string => typeof s === 'string';
 const JENIS = ['stiker', 'maskot', 'foto', 'washi', 'teks', 'coretan'];
 const bendaSah = (b: any) => b && ID.test(b.id) && JENIS.includes(b.jenis) && [b.x, b.y, b.lebar, b.putar].every(angka)
-  && (b.jenis !== 'maskot' || HEWAN.includes(b.hewan)) && (b.jenis !== 'foto' || (ID.test(b.fotoId) && angka(b.rasio))) && (b.jenis !== 'teks' || (teks(b.isi) && angka(b.ukuran) && ['tangan', 'gembul', 'rapi'].includes(b.huruf) && teks(b.warna))) && (b.jenis !== 'stiker' || teks(b.nama)) && (b.jenis !== 'washi' || angka(b.pola))
+  && (b.jenis !== 'maskot' || HEWAN.includes(b.hewan)) && (b.jenis !== 'foto' || (ID.test(b.fotoId) && angka(b.rasio))) && (b.jenis !== 'teks' || (teks(b.isi) && angka(b.ukuran) && HURUF_TEKS.includes(b.huruf) && teks(b.warna))) && (b.jenis !== 'stiker' || teks(b.nama)) && (b.jenis !== 'washi' || angka(b.pola))
   && (b.jenis !== 'coretan' || (Array.isArray(b.titik) && b.titik.every(angka) && teks(b.warna) && angka(b.tebal) && Array.isArray(b.asli) && b.asli.length === 2 && b.asli.every((n: unknown) => angka(n) && n > 0)));
+const pilihan = (x: any, f: (x: any) => boolean) => x === undefined || f(x);
+const tambahanSah = (b: any) => pilihan(b.hapusan, (u) => Array.isArray(u) && u.every((x) => x && angka(x.r) && Array.isArray(x.t) && x.t.every(angka)))
+  && (b.jenis !== 'foto' || (BINGKAI.includes(b.bingkai) && pilihan(b.warnaBingkai, teks) && pilihan(b.asli, (x) => teks(x) && ID.test(x)) && pilihan(b.tepi, (x) => x && TEPI.includes(x.jenis) && teks(x.warna) && angka(x.tebal) && teks(x.jalur) && /^[MQLZ\d\s.-]{0,40000}$/.test(x.jalur))))
+  && (b.jenis !== 'teks' || pilihan(b.nota, (x) => x && NOTA.includes(x.bentuk) && teks(x.warna)));
 const halamanSah = (h: any) => h && h.v === 1 && teks(h.id) && ID.test(h.id) && teks(h.jurnalId) && teks(h.judul) && teks(h.tanggal) && Object.hasOwn(TEMA, h.tema) && Object.hasOwn(SUSUNAN, h.susunan) && KERTAS_HALAMAN.includes(h.kertas) && LATAR.includes(h.latar)
-  && (h.tanpa === undefined || (Array.isArray(h.tanpa) && h.tanpa.every(teks))) && angka(h.diubah) && angka(h.dibuat) && h.bidang && typeof h.bidang === 'object' && Object.values(h.bidang).every(teks) && Array.isArray(h.benda) && h.benda.every(bendaSah);
+  && pilihan(h.hurufKotak, (x) => x && typeof x === 'object' && Object.values(x).every((v) => HURUF_TEKS.includes(v as never))) && (h.tanpa === undefined || (Array.isArray(h.tanpa) && h.tanpa.every(teks))) && angka(h.diubah) && angka(h.dibuat) && h.bidang && typeof h.bidang === 'object' && Object.values(h.bidang).every(teks) && Array.isArray(h.benda) && h.benda.every((b: any) => bendaSah(b) && tambahanSah(b));
 const jurnalSah = (j: any) => j && teks(j.id) && ID.test(j.id) && teks(j.nama) && /^#[0-9a-f]{6}$/i.test(j.warna) && teks(j.stiker) && angka(j.dibuat);
 
 /** Menggabungkan cadangan. Versi yang lebih baru menang, dan tidak ada yang dihapus. */

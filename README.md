@@ -4,7 +4,7 @@
 
 # Capy Journal
 
-Jurnal yang dihias sendiri dengan stiker, foto, pita washi, tulisan, dan coretan. Berjalan di browser HP dan laptop, gratis, tanpa iklan, dan tanpa akun. Isi jurnal tersimpan di perangkat pemakainya.
+Jurnal yang dihias sendiri dengan stiker, foto, pita washi, tulisan, dan coretan. Berjalan di browser HP dan laptop, gratis dan tanpa iklan. Siapa pun bisa melihat-lihat, dan membuat karya cukup dengan akun Google. Isi jurnal tersimpan di perangkat pemakainya.
 
 Dibuat oleh **musa-cmyk · Ruang Digital** · [Dukung pengembangan](https://saweria.co/pixeldev) · [Lisensi GPL-3.0-or-later + NOTICE](#lisensi)
 
@@ -21,9 +21,9 @@ Dibuat oleh **musa-cmyk · Ruang Digital** · [Dukung pengembangan](https://sawe
 
 ## Tema dan maskot
 
-| Tema Malam | Tema template Laut Juli | Dua belas maskot |
+| Foto, sticky note, dan washi | Tema Malam | Dua belas maskot |
 |:---:|:---:|:---:|
-| <img src="docs/gambar/malam.webp" width="220" alt="Beranda dengan tema Malam dan maskot kucing"> | <img src="docs/gambar/laut.webp" width="220" alt="Kartu pos dengan tema Laut Juli"> | <img src="docs/gambar/maskot.webp" width="220" alt="Layar pilih maskot"> |
+| <img src="docs/gambar/tempelan.webp" width="220" alt="Halaman berisi foto berbingkai film dan perangko, sticky note, dan pita washi"> | <img src="docs/gambar/malam.webp" width="220" alt="Beranda dengan tema Malam dan maskot kucing"> | <img src="docs/gambar/maskot.webp" width="220" alt="Layar pilih maskot"> |
 
 <sub>Layar diambil dari aplikasinya langsung. Nama, tulisan, dan gambarnya contoh buatan sendiri.</sub>
 
@@ -31,15 +31,19 @@ Dibuat oleh **musa-cmyk · Ruang Digital** · [Dukung pengembangan](https://sawe
 
 | | |
 |---|---|
-| Hiasan | 20 stiker, 12 maskot hewan, 8 pita washi, foto berbingkai, tulisan, coretan |
+| Hiasan | 20 stiker, 12 maskot hewan, 24 pita washi, 8 bentuk sticky note, tulisan dengan 15 huruf, coretan |
+| Foto | Dipotong, diberi 8 bingkai, atau dihapus latarnya lalu diberi garis putus-putus dan efek tepi lain |
+| Coretan jadi teks | Tulisan tangan dibaca di perangkat, lalu diganti dengan huruf pilihan |
 | Template | 8 susunan, masing-masing bisa memakai 8 tema |
 | Tampilan aplikasi | 6 tema siap pakai atau warna, pola, dan huruf buatan sendiri |
 | Suasana | 3 musik latar yang menyala otomatis, musik milik sendiri, latar bergerak, dan efek suara. Volumenya bisa diatur dan semuanya bisa dimatikan |
-| Menghapus | Pilih sendiri bagian yang dihapus: stiker, foto, kotak tulisan, atau hiasan bawaan tema |
+| Menghapus | Penghapus dengan ukuran yang bisa diatur, atau pilih sendiri bagian yang dihapus |
 | Cetak | A4, F4, A5, atau ukuran bebas, 1 sampai 4 halaman per lembar, langsung atau jadi PDF |
 | Aman | Simpan otomatis, Sampah 30 hari, dan berkas cadangan |
 | Bahasa | Indonesia dan Inggris. Isi jurnal boleh bahasa apa pun |
 | Tanpa internet | Bisa, setelah dibuka sekali |
+
+Fotonya tidak pernah diunggah. Alat penghapus latar dan pembaca tulisan diunduh sekali saat pertama dipakai, lalu bekerja di perangkat.
 
 Yang sedang disiapkan: menyusun halaman menjadi buku, aplikasi Android dan laptop, bahasa lain, rekap setahun dalam bentuk video, dan penyimpanan di Google Drive milik pemakai.
 
@@ -49,7 +53,7 @@ Yang sedang disiapkan: menyusun halaman menjadi buku, aplikasi Android dan lapto
 2. Di HP, buka menu titik tiga lalu pilih **Tambahkan ke layar utama**. Di laptop, klik ikon pasang di ujung kolom alamat.
 3. Di iPhone, buka lewat Safari, tekan **Bagikan**, lalu **Tambah ke Layar Utama**.
 
-Karya hanya ada di perangkat itu. Sebelum ganti HP atau menghapus data browser, buat berkas lewat **Lainnya, Cadangan**.
+Karya hanya ada di perangkat itu, belum di Google Drive. Sebelum ganti HP atau menghapus data browser, buat berkas lewat **Lainnya, Cadangan**.
 
 <details>
 <summary>Untuk pengembang</summary>
@@ -62,7 +66,7 @@ npm run dev       # menjalankan di komputer sendiri
 npm test          # uji logika
 npm run build
 npm run e2e       # uji di browser
-npm run potret    # memperbarui gambar README, saat `npm run preview` berjalan
+npm run potret    # memperbarui gambar README, caranya di alat/potret.mts
 ```
 
 Setiap perubahan di `main` diuji lalu diterbitkan ke GitHub Pages.
@@ -72,6 +76,7 @@ Masuk dengan Google aktif jika `VITE_ID_KLIEN` di `.env.production` diisi ID kli
 - `src/model`: bentuk data halaman dan operasinya
 - `src/gambar`: satu komponen SVG yang dipakai untuk layar, contoh, dan cetak
 - `src/tema`: tema aplikasi, tema template, dan susunan halaman
+- `src/foto`: penghapus latar, garis tepi, dan pembaca tulisan
 - `src/simpan`: penyimpanan di perangkat dan cadangan
 - `src/cetak`, `src/suara`, `src/bahasa`, `src/layar`
 

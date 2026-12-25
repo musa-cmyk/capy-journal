@@ -5,3 +5,5 @@ playwright-report/
 .superpowers/
 *.log
 dist-uji/
+public/model/silueta.onnx
+public/model/u2netp.onnx

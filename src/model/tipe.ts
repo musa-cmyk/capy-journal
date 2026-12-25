@@ -5,15 +5,25 @@ export type Latar = (typeof LATAR)[number];
 export const KERTAS_HALAMAN = ['tema', 'titik', 'garis', 'kotak', 'merahmuda', 'biru', 'kuning', 'putih'] as const;
 export type KertasHalaman = (typeof KERTAS_HALAMAN)[number];
 export type NamaSusunan = 'kosong' | 'kolase' | 'harian' | 'pekan' | 'kartupos' | 'suasana' | 'syukur' | 'bacaan' | 'resep';
-export type HurufTeks = 'tangan' | 'gembul' | 'rapi';
+export const HURUF_TEKS = ['tangan', 'gembul', 'rapi', 'caveat', 'patrick', 'indie', 'shadows', 'kalam', 'mali', 'playpen', 'fredoka', 'amatic', 'dancing', 'pacifico', 'mesin'] as const;
+export type HurufTeks = (typeof HURUF_TEKS)[number];
 
-type Dasar = { id: string; x: number; y: number; lebar: number; putar: number };
+export const BINGKAI = ['polaroid', 'polos', 'garis', 'putus', 'perangko', 'renda', 'film', 'sudut'] as const;
+export type Bingkai = (typeof BINGKAI)[number];
+export const TEPI = ['tanpa', 'stiker', 'gunting', 'putus', 'titik', 'garis', 'warna', 'cahaya'] as const;
+/** `jalur` mengelilingi orang atau benda yang latarnya sudah dihapus, dalam satuan lebar foto = 1000. */
+export type Tepi = { jenis: (typeof TEPI)[number]; warna: string; tebal: number; jalur: string };
+export const NOTA = ['kotak', 'sobek', 'garis', 'lakban', 'hati', 'awan', 'gelembung', 'label'] as const;
+export type Nota = { bentuk: (typeof NOTA)[number]; warna: string };
+/** Usapan penghapus, dalam satuan lebar benda = 1 dan berpusat di tengah benda. */
+export type Hapusan = { r: number; t: number[] };
+type Dasar = { id: string; x: number; y: number; lebar: number; putar: number; hapusan?: Hapusan[] };
 export type IsiBenda =
   | { jenis: 'stiker'; nama: string }
   | { jenis: 'maskot'; hewan: Hewan }
-  | { jenis: 'foto'; fotoId: string; bingkai: 'polaroid' | 'polos'; rasio: number }
+  | { jenis: 'foto'; fotoId: string; bingkai: Bingkai; rasio: number; warnaBingkai?: string; asli?: string; tepi?: Tepi }
   | { jenis: 'washi'; pola: number }
-  | { jenis: 'teks'; isi: string; huruf: HurufTeks; ukuran: number; warna: string }
+  | { jenis: 'teks'; isi: string; huruf: HurufTeks; ukuran: number; warna: string; nota?: Nota }
   | { jenis: 'coretan'; titik: number[]; warna: string; tebal: number; asli: [number, number] };
 /** x dan y adalah titik tengah benda, dalam satuan kertas 320 x 440. */
 export type Benda = Dasar & IsiBenda;
@@ -23,6 +33,8 @@ export type Halaman = {
   kertas: KertasHalaman; latar: Latar; bidang: Record<string, string>; benda: Benda[]; polos: boolean;
   /** Bagian template yang dihapus: `k:` kotak, `w:` pita, `s:` stiker bawaan. */
   tanpa?: string[];
+  /** Huruf tiap kotak template. Jika tidak ada, memakai tulisan tangan. */
+  hurufKotak?: Record<string, HurufTeks>;
   dibuat: number; diubah: number; dibuang?: number;
 };
 export type Jurnal = { id: string; nama: string; warna: string; stiker: string; dibuat: number };
