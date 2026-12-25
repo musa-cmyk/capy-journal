@@ -42,6 +42,8 @@ test('lonceng menghitung kabar baru, dan tetap tenang tanpa internet', async ({ 
   await context.setOffline(true); await p.goto('./#/kabar'); await p.getByRole('button', { name: 'Periksa sekarang' }).click(); await expect(p.getByRole('status')).toContainText('Coba lagi saat ada internet'); await expect(p.locator('.berita')).toHaveCount(2);
 });
 test('kabar penting muncul sekali di beranda', async ({ page: p }) => {
+  // Pemeriksaan pertama harus selesai dulu supaya tidak menulis ulang catatan yang baru dikosongkan.
+  await expect(p.locator('.lonceng i')).toHaveText('2');
   await p.route('**/info.json', (r) => r.fulfill({ json: { announcements: [{ id: 'x', type: 'penting', title: 'Penting sekali', body: 'Isi', date: '2026-12-25' }] } })); await p.evaluate(() => localStorage.removeItem('capy-journal:kabar')); await p.goto('./#/'); await p.reload();
   await p.locator('dialog').getByRole('button', { name: 'Tutup' }).last().click(); await expect(p.locator('dialog')).toHaveCount(0); await p.reload(); await expect(p.locator('.lonceng')).toBeVisible(); await expect(p.locator('dialog')).toHaveCount(0);
 });
