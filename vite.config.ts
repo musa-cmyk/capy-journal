@@ -1,0 +1,29 @@
+import { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
+import paket from './package.json' with { type: 'json' };
+
+export default defineConfig({
+  base: '/capy-journal/',
+  define: { __VERSI__: JSON.stringify(paket.version) },
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['ikon.svg', 'ikon-180.png'],
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], maximumFileSizeToCacheInBytes: 4_000_000 },
+      manifest: {
+        name: 'Capy Journal', short_name: 'Capy Journal', description: 'Jurnal yang kamu hias sendiri',
+        lang: 'id', start_url: '/capy-journal/', scope: '/capy-journal/', display: 'standalone',
+        background_color: '#fff1f5', theme_color: '#ffc2d0',
+        icons: [
+          { src: 'ikon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'ikon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'ikon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+    }),
+  ],
+  build: { target: 'es2022', chunkSizeWarningLimit: 900 },
+  test: { include: ['tests/*.test.{ts,tsx}'], environment: 'node' },
+});

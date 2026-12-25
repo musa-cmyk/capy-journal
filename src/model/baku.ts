@@ -1,0 +1,18 @@
+import type { Benda, Halaman, Hewan, NamaSusunan } from './tipe';
+
+export const idBaru = () => crypto.randomUUID();
+export const hariIni = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export const halamanBaru = (o: { jurnalId: string; susunan: NamaSusunan; tema: string }): Halaman => ({
+  v: 1, id: idBaru(), jurnalId: o.jurnalId, judul: '', tanggal: hariIni(), tema: o.tema, susunan: o.susunan,
+  kertas: 'tema', latar: 'kotak', bidang: {}, benda: [], polos: false, dibuat: Date.now(), diubah: 0,
+});
+
+const letak = (lebar: number, putar = 0) => ({ id: idBaru(), x: 160, y: 220, lebar, putar });
+export const benda = {
+  stiker: (nama: string): Benda => ({ ...letak(76, -6), jenis: 'stiker', nama }),
+  maskot: (hewan: Hewan): Benda => ({ ...letak(116), jenis: 'maskot', hewan }),
+  foto: (fotoId: string, rasio: number): Benda => ({ ...letak(150, -3), jenis: 'foto', fotoId, bingkai: 'polaroid', rasio }),
+  washi: (pola: number): Benda => ({ ...letak(96, -8), jenis: 'washi', pola }),
+  teks: (isi: string): Benda => ({ ...letak(150), jenis: 'teks', isi, huruf: 'tangan', ukuran: 22, warna: '#3a1a2c' }),
+};

@@ -1,0 +1,169 @@
+import type { ReactNode } from 'react';
+import { t, tanggalPanjang, type Kunci } from '../bahasa';
+import type { Benda, Halaman, KertasHalaman } from '../model/tipe';
+import { SUSUNAN, type Kotak } from '../tema/susunan';
+import { temaDari, WASHI, type Pola, type TemaTemplate } from '../tema/template';
+import { ADEGAN } from './data-adegan';
+import { maskotSvg } from './maskot';
+import { stikerSvg } from './stiker';
+import { susunTeks, TeksSvg } from './TeksSvg';
+
+export type Mode = 'lihat' | 'sunting' | 'contoh';
+type Prop = { halaman: Halaman; foto?: (id: string) => string | undefined; mode?: Mode; kunci?: string; sembunyi?: string };
+const TINTA = '#3a1a2c';
+export const SUASANA = ['#ffd95a', '#ff9fb5', '#7cbdec', '#8cc498', '#a987d6'];
+const SOBEK_BAWAH = [[1, .88], [.94, .93], [.88, .87], [.8, .94], [.71, .89], [.63, .96], [.54, .9], [.45, .97], [.36, .91], [.27, .98], [.18, .92], [.09, .99], [0, .93]];
+const LABEL = [[.01, .06], [.2, 0], [.45, .05], [.7, .01], [.99, .07], [1, .92], [.78, 1], [.52, .94], [.26, .99], [0, .93]];
+const NOTA = [[0, 0], [1, 0], [1, .92], [.84, .98], [.66, .93], [.48, 1], [.3, .94], [.14, .99], [0, .93]];
+const poli = (p: number[][], x: number, y: number, w: number, h: number) => p.map(([a, b]) => `${(x + a! * w).toFixed(1)},${(y + b! * h).toFixed(1)}`).join(' ');
+
+export function PolaSvg({ id, p }: { id: string; p: Pola }) {
+  const u = p.ukuran;
+  return (
+    <pattern id={id} width={u} height={u} patternUnits="userSpaceOnUse" patternTransform={p.sudut ? `rotate(${p.sudut})` : undefined}>
+      {p.jenis === 'kotak' && <><rect width={u / 2} height={u} fill={p.warna} /><rect width={u} height={u / 2} fill={p.warna} /></>}
+      {p.jenis === 'garis' && <rect width={u / 2} height={u} fill={p.warna} />}
+      {p.jenis === 'titik' && <circle cx={u / 2} cy={u / 2} r={u < 20 ? 1.3 : u * 0.17} fill={p.warna} />}
+    </pattern>
+  );
+}
+const ALAS: Record<Exclude<KertasHalaman, 'tema'>, { c: string; p?: Pola }> = {
+  titik: { c: '#ffffff', p: { jenis: 'titik', warna: '#e2b9c7', ukuran: 16 } }, garis: { c: '#ffffff' }, kotak: { c: '#ffffff', p: { jenis: 'kotak', warna: 'rgba(124,189,236,.22)', ukuran: 32 } },
+  merahmuda: { c: '#ffd9e2' }, biru: { c: '#d5ecfb' }, kuning: { c: '#fff1c2' }, putih: { c: '#ffffff' },
+};
+function Alas({ kertas, tema, id }: { kertas: KertasHalaman; tema: TemaTemplate; id: string }) {
+  const a = kertas === 'tema' ? { c: tema.kertas, p: { jenis: 'titik', warna: 'rgba(120,90,110,.28)', ukuran: 16 } as Pola } : ALAS[kertas];
+  return (
+    <>
+      <rect width={320} height={440} fill={a.c} />
+      {a.p && <><defs><PolaSvg id={`${id}k`} p={a.p} /></defs><rect width={320} height={440} fill={`url(#${id}k)`} /></>}
+      {kertas === 'garis' && Array.from({ length: 15 }, (_, i) => <path key={i} d={`M0 ${28 * (i + 1) + 4}H320`} stroke="#bfe3f9" strokeWidth={1.6} />)}
+    </>
+  );
+}
+function Washi({ pola, w, h = 24, id }: { pola: number; w: number; h?: number; id: string }) {
+  const [a, b] = WASHI[pola] ?? WASHI[0]!;
+  return (
+    <>
+      <defs><PolaSvg id={id} p={{ jenis: 'garis', warna: a, ukuran: 14, sudut: pola % 3 === 0 ? 0 : 45 }} /></defs>
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} fill={b} opacity={0.94} /><rect x={-w / 2} y={-h / 2} width={w} height={h} fill={`url(#${id})`} opacity={0.94} />
+    </>
+  );
+}
+const Isi = ({ svg, w, asal, x = 0, y = 0 }: { svg: string; w: number; asal: number; x?: number; y?: number }) => <g transform={`translate(${x} ${y}) scale(${w / asal})`} dangerouslySetInnerHTML={{ __html: svg }} />;
+
+/** Tinggi benda dalam satuan kertas, sesuai lebarnya. */
+export function tinggiBenda(b: Benda): number {
+  switch (b.jenis) {
+    case 'washi': return 24;
+    case 'foto': return b.bingkai === 'polaroid' ? (b.lebar - 16) * b.rasio + 38 : b.lebar * b.rasio;
+    case 'teks': return Math.max(b.ukuran, susunTeks({ teks: b.isi || ' ', w: b.lebar, huruf: b.huruf, ukuran: b.ukuran }).tinggi);
+    case 'coretan': return (b.lebar * b.asli[1]) / b.asli[0];
+    default: return b.lebar;
+  }
+}
+const garisCoretan = (p: number[]) => { let d = `M${p[0]} ${p[1]}`; if (p.length < 5) return d + `L${p[2] ?? p[0]} ${p[3] ?? p[1]}`; for (let i = 2; i < p.length - 2; i += 2) d += `Q${p[i]} ${p[i + 1]} ${(p[i]! + p[i + 2]!) / 2} ${(p[i + 1]! + p[i + 3]!) / 2}`; return d + `L${p[p.length - 2]} ${p[p.length - 1]}`; };
+
+function GambarBenda({ b, foto, id }: { b: Benda; foto?: Prop['foto']; id: string }) {
+  const w = b.lebar, h = tinggiBenda(b);
+  switch (b.jenis) {
+    case 'stiker': return <Isi svg={stikerSvg(b.nama)} w={w} asal={100} x={-w / 2} y={-w / 2} />;
+    case 'maskot': return <Isi svg={maskotSvg(b.hewan)} w={w} asal={240} x={-w / 2} y={-w / 2} />;
+    case 'washi': return <Washi pola={b.pola} w={w} id={`${id}w${b.id}`} />;
+    case 'teks': return <TeksSvg teks={b.isi} x={-w / 2} y={-h / 2} w={w} huruf={b.huruf} ukuran={b.ukuran} warna={b.warna} />;
+    case 'coretan': return <path d={garisCoretan(b.titik)} transform={`scale(${w / b.asli[0]}) translate(${-b.asli[0] / 2} ${-b.asli[1] / 2})`} fill="none" stroke={b.warna} strokeWidth={b.tebal} strokeLinecap="round" strokeLinejoin="round" />;
+    case 'foto': {
+      const pol = b.bingkai === 'polaroid', url = foto?.(b.fotoId), iw = pol ? w - 16 : w, ih = pol ? h - 38 : h;
+      return (
+        <>
+          <rect x={-w / 2 + 1.5} y={-h / 2 + 3.5} width={w} height={h} fill="#43122a" opacity={0.16} rx={pol ? 1 : 4} />
+          {pol && <rect x={-w / 2} y={-h / 2} width={w} height={h} fill="#ffffff" rx={1} />}
+          <rect x={-iw / 2} y={-h / 2 + (pol ? 8 : 0)} width={iw} height={ih} fill="#ead9e0" />
+          {url && <image href={url} x={-iw / 2} y={-h / 2 + (pol ? 8 : 0)} width={iw} height={ih} preserveAspectRatio="xMidYMid slice" />}
+        </>
+      );
+    }
+  }
+}
+
+export const nilaiCentang = (v = '') => ({ sudah: v.startsWith('1|'), isi: v.replace(/^[01]\|/, '') });
+const hariBulan = (iso: string) => { const [y, m] = iso.split('-').map(Number); return new Date(y || 2026, m || 1, 0).getDate(); };
+
+function GambarKotak({ k, h, tema, foto, mode, id }: { k: Kotak; h: Halaman; tema: TemaTemplate; foto?: Prop['foto']; mode: Mode; id: string }) {
+  const contoh = mode === 'contoh', kosong = (kunci: string): string => (contoh ? t(`contoh.${kunci}` as Kunci) : '');
+  const nilai = h.bidang[k.id] ?? '', u = k.ukuran ?? 20;
+  const petunjuk = (kunci: Kunci) => mode === 'sunting' && <><rect x={k.x} y={k.y} width={k.w} height={k.h} rx={8} fill="rgba(255,255,255,.35)" stroke={TINTA} strokeOpacity={0.35} strokeDasharray="5 5" /><TeksSvg teks={t(kunci)} x={k.x + 8} y={k.y + 4} w={k.w - 16} h={k.h - 8} huruf="tangan" ukuran={Math.min(u, 19)} warna={TINTA} pudar tegakTengah={k.h < 70} /></>;
+  const putar = k.putar ? `rotate(${k.putar} ${k.x + k.w / 2} ${k.y + k.h / 2})` : undefined;
+  let isi: ReactNode;
+  if (k.jenis === 'judul') {
+    const teks = h.judul || (contoh ? kosong(`judul.${h.susunan}`) : '');
+    isi = (
+      <>
+        {k.alas && <polygon points={poli(LABEL, k.x, k.y, k.w, k.h)} fill="#ffffff" />}
+        {teks ? <TeksSvg teks={teks} x={k.x + 10} y={k.y + 5} w={k.w - 20} h={k.h - 10} huruf="tangan" ukuran={u} warna={TINTA} tengah={k.alas} tegakTengah /> : mode === 'sunting' && <TeksSvg teks={t('petunjuk.judul')} x={k.x + 10} y={k.y + 5} w={k.w - 20} h={k.h - 10} huruf="tangan" ukuran={u - 4} warna={TINTA} pudar tengah={k.alas} tegakTengah />}
+      </>
+    );
+  } else if (k.jenis === 'foto') {
+    const url = nilai.startsWith('foto:') ? foto?.(nilai.slice(5)) : undefined, iw = k.w - 18, ih = k.h - 42, ket = h.bidang[`${k.id}ket`] ?? kosong('ket');
+    isi = (
+      <>
+        <rect x={k.x + 1.5} y={k.y + 4} width={k.w} height={k.h} fill="#43122a" opacity={0.16} /><rect x={k.x} y={k.y} width={k.w} height={k.h} fill="#ffffff" />
+        <rect x={k.x + 9} y={k.y + 9} width={iw} height={ih} fill="#f3e6ec" />
+        {url ? <image href={url} x={k.x + 9} y={k.y + 9} width={iw} height={ih} preserveAspectRatio="xMidYMid slice" />
+          : contoh ? <svg x={k.x + 9} y={k.y + 9} width={iw} height={ih} viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" dangerouslySetInnerHTML={{ __html: ADEGAN[tema.adegan] }} />
+            : mode === 'sunting' && <g transform={`translate(${k.x + k.w / 2} ${k.y + 9 + ih / 2})`} fill="none" stroke={TINTA} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" opacity={0.6}><path d="M-16 -9h7l4-6h10l4 6h7v20h-32Z" /><circle cy={1} r={6} /></g>}
+        {ket && <TeksSvg teks={ket} x={k.x + 8} y={k.y + k.h - 31} w={k.w - 16} h={28} huruf="tangan" ukuran={18} warna={TINTA} tengah tegakTengah />}
+      </>
+    );
+  } else if (k.jenis === 'centang') {
+    const { sudah, isi: teks0 } = nilaiCentang(nilai), teks = teks0 || kosong(k.id), cek = sudah || (contoh && k.id !== 'centang3');
+    isi = (
+      <>
+        <rect x={k.x} y={k.y + 4} width={19} height={19} rx={6} fill={cek ? tema.kuat : '#ffffff'} stroke={tema.kuat} strokeWidth={2.6} data-centang={k.id} />
+        {cek && <path d={`M${k.x + 5} ${k.y + 14}l4 4 6-8`} fill="none" stroke="#ffffff" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />}
+        {teks ? <TeksSvg teks={teks} x={k.x + 28} y={k.y} w={k.w - 28} h={k.h} huruf="tangan" ukuran={u} warna={TINTA} tegakTengah /> : mode === 'sunting' && <TeksSvg teks={t('petunjuk.centang')} x={k.x + 28} y={k.y} w={k.w - 28} h={k.h} huruf="tangan" ukuran={u} warna={TINTA} pudar tegakTengah />}
+      </>
+    );
+  } else if (k.jenis === 'suasana') {
+    const n = hariBulan(h.tanggal), s = k.w / 7;
+    isi = Array.from({ length: n }, (_, i) => {
+      const v = contoh ? (i * 7 + ((i * i) % 5)) % 5 : Number(nilai[i] ?? NaN), cx = k.x + (i % 7) * s + s / 2, cy = k.y + Math.floor(i / 7) * s + s / 2;
+      const isiWarna = Number.isInteger(v) ? SUASANA[v] : '#f1e4ea';
+      return <g key={i} data-hari={i}><circle cx={cx} cy={cy} r={s * 0.42} fill={isiWarna} /><text x={cx} y={cy + 4} textAnchor="middle" fontFamily="'Plus Jakarta Sans Variable', sans-serif" fontWeight={700} fontSize={11} fill={TINTA}>{i + 1}</text></g>;
+    });
+  } else if (k.jenis === 'hari') {
+    const teks = nilai || kosong(k.id);
+    isi = <><rect x={k.x} y={k.y} width={k.w} height={k.h} rx={12} fill={tema.nota} /><TeksSvg teks={t(`hari.${k.id}` as Kunci)} x={k.x + 10} y={k.y + 5} w={k.w - 20} h={20} huruf="tangan" ukuran={18} warna={TINTA} />{teks && <TeksSvg teks={teks} x={k.x + 10} y={k.y + 26} w={k.w - 20} h={k.h - 30} huruf="tangan" ukuran={u} warna={TINTA} />}</>;
+  } else {
+    const nota = k.jenis === 'nota', teks = nilai || kosong(`${h.susunan}.${k.id}`), x = k.x + (nota ? 10 : 0) + (k.label ? 24 : 0), w = k.w - (nota ? 20 : 0) - (k.label ? 24 : 0);
+    isi = (
+      <>
+        {nota && (k.w > 200 ? <rect x={k.x} y={k.y} width={k.w} height={k.h} rx={14} fill={tema.nota} /> : <polygon points={poli(NOTA, k.x, k.y, k.w, k.h)} fill={tema.nota} />)}
+        {k.garis && Array.from({ length: Math.floor(k.h / 24) }, (_, i) => <path key={i} d={`M${k.x} ${k.y + 24 * (i + 1)}h${k.w}`} stroke="#a9d8f7" strokeWidth={1.6} />)}
+        {k.label && <TeksSvg teks={`${k.label}.`} x={k.x + 10} y={k.y + 8} w={24} huruf="gembul" ukuran={18} warna={TINTA} />}
+        {teks ? <TeksSvg teks={teks} x={x} y={k.y + (nota ? 8 : 0)} w={w} h={k.h - (nota ? 18 : 0)} huruf="tangan" ukuran={u} warna={TINTA} /> : petunjuk('petunjuk.teks')}
+      </>
+    );
+  }
+  return <g data-kotak={k.id} transform={putar}><rect x={k.x} y={k.y} width={k.w} height={k.h} fill="transparent" />{isi}</g>;
+}
+
+export function HalamanSvg({ halaman: h, foto, mode = 'lihat', kunci, sembunyi }: Prop) {
+  const id = `h${(kunci ?? h.id).replace(/[^\w]/g, '')}`, tema = temaDari(h.tema), s = SUSUNAN[h.susunan] ?? SUSUNAN.kosong;
+  const kertas = h.kertas === 'tema' && h.susunan === 'kosong' ? 'titik' : h.kertas;
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 440" width="100%" role="img" aria-label={mode === 'contoh' ? t(`susunan.${h.susunan}` as Kunci) : `${h.judul || t('tanpaJudul')}, ${tanggalPanjang(h.tanggal)}`} style={{ display: 'block' }}>
+      <defs><clipPath id={`${id}c`}><rect width={320} height={440} /></clipPath>{s.kepala > 0 && <PolaSvg id={`${id}p`} p={tema.pola} />}</defs>
+      <g clipPath={`url(#${id}c)`}>
+        <Alas kertas={kertas} tema={tema} id={id} />
+        {s.kepala > 0 && (s.kepala >= 440 ? [tema.alas, `url(#${id}p)`].map((f) => <rect key={f} width={320} height={440} fill={f} />)
+          : [tema.alas, `url(#${id}p)`].map((f) => <polygon key={f} points={`0,0 320,0 ${poli(SOBEK_BAWAH, 0, 0, 320, s.kepala)}`} fill={f} />))}
+        {s.panel && <polygon points={poli([[0, .05], [.12, 0], [.28, .06], [.46, .01], [.66, .06], [.84, .01], [1, .06], [.99, .96], [.8, 1], [.58, .95], [.36, 1], [.16, .95], [0, .99]], 24, s.panel[0], 272, s.panel[1])} fill="#ffffff" />}
+        {s.kotak.map((k) => <GambarKotak key={k.id} k={k} h={h} tema={tema} foto={foto} mode={mode} id={id} />)}
+        {!h.polos && s.washi.map(([x, y, w, r], i) => <g key={i} transform={`translate(${x + w / 2} ${y + 12}) rotate(${r})`} pointerEvents="none"><Washi pola={tema.washi} w={w} id={`${id}t${i}`} /></g>)}
+        {!h.polos && s.stiker.map(([ke, x, y, w, r]) => <g key={ke} transform={`rotate(${r} ${x + w / 2} ${y + w / 2})`} pointerEvents="none"><Isi svg={stikerSvg(tema.stiker[ke])} w={w} asal={100} x={x} y={y} /></g>)}
+        {h.benda.filter((b) => b.id !== sembunyi).map((b) => <g key={b.id} data-benda={b.id} transform={`translate(${b.x} ${b.y}) rotate(${b.putar})`}><rect x={-Math.max(b.lebar, 28) / 2} y={-Math.max(tinggiBenda(b), 28) / 2} width={Math.max(b.lebar, 28)} height={Math.max(tinggiBenda(b), 28)} fill="transparent" /><GambarBenda b={b} foto={foto} id={id} /></g>)}
+      </g>
+    </svg>
+  );
+}
