@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "announcements": [
+    {
+      "id": "2026-12-25-buku-dan-sampul",
+      "type": "update",
+      "title": { "id": "Jurnalmu bisa jadi buku", "en": "Turn your journal into a book" },
+      "body": { "id": "Hias sampul sendiri, pasang di jurnal, buku, atau sebelum halaman pilihanmu. Lalu buka Jadikan buku untuk membolak-balik hasilnya dan mengunduh PDF siap cetak.", "en": "Decorate your own cover and put it on a journal, a book, or before any page you choose. Then open Make a book to flip through it and download print-ready PDFs." },
+      "url": "#/buku",
+      "date": "2026-12-25"
+    },
+    {
+      "id": "2026-12-25-selamat-datang",
+      "type": "info",
+      "title": { "id": "Selamat datang di Capy Journal", "en": "Welcome to Capy Journal" },
+      "body": { "id": "Kabar tentang fitur baru akan muncul di sini. Karyamu tersimpan di perangkat, jadi buat cadangan sebelum ganti HP.", "en": "News about new features will appear here. Your work is stored on this device, so make a backup before changing phones." },
+      "url": "#/cadangan",
+      "date": "2026-12-25"
+    }
+  ],
+  "donation": { "saweria": "https://saweria.co/pixeldev" }
+}

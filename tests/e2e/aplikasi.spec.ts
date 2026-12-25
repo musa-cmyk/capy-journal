@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { alat, halamanBaru, masuk, tersimpan } from './alat';
 
-const RUTE = ['', 'template', 'cetak', 'lainnya', 'tema', 'maskot', 'bahasa', 'suasana', 'cadangan', 'sampah'];
+const RUTE = ['', 'template', 'cetak', 'lainnya', 'tema', 'maskot', 'bahasa', 'suasana', 'cadangan', 'sampah', 'sampul', 'buku', 'kabar'];
 test('musik menyala pada sentuhan pertama, bisa dimatikan, dan pilihannya diingat', async ({ page: p }) => {
   const musik = () => p.evaluate(() => document.documentElement.dataset.musik);
   await p.goto('./'); await expect(p.getByRole('textbox')).toBeVisible(); expect(await musik()).toBe('mati');

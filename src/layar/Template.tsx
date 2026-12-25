@@ -29,7 +29,7 @@ export function LayarTemplate({ jurnal: awal }: { jurnal: string }) {
         <div className="cip" role="group" aria-label={t('template.judul')}>{(['semua', 'harian', 'liburan', 'bacaan'] as const).map((k) => <button type="button" key={k} aria-pressed={saring === k} onClick={() => aturSaring(k)}>{t(`template.${k}`)}</button>)}</div>
         <label className="pilih-jurnal">{t('template.simpanDi')}<select value={jurnal} onChange={(e) => aturJurnal(e.target.value)}>{daftar?.map((j) => <option key={j.id} value={j.id}>{j.nama}</option>)}</select></label>
       </div>
-      <div className="kisi-halaman">{contoh.filter((h) => saring === 'semua' || SUSUNAN[h.susunan].jenis === saring).map((h) => <button type="button" key={h.susunan} className="kartu-halaman" onClick={() => void buat(h.susunan)}><KartuHalaman halaman={h} mode="contoh" kunci={`${h.susunan}${tema}`} /><strong>{t(`susunan.${h.susunan}`)}</strong></button>)}</div>
+      <div className="kisi-halaman">{contoh.filter((h) => saring === 'semua' || SUSUNAN[h.susunan].jenis === saring).map((h) => <button type="button" key={h.susunan} className="kartu-halaman" onClick={() => void buat(h.susunan)}><KartuHalaman halaman={h} mode="contoh" kunci={`${h.susunan}${tema}`} /><strong>{t(`susunan.${h.susunan}` as Kunci)}</strong></button>)}</div>
       <button type="button" className="tombol besar melayang" onClick={() => void buat('kosong')}>{t('template.kosong')}</button>
     </main>
   );

@@ -21,3 +21,4 @@ export const t = (k: Kunci, isi: Record<string, string | number> = {}) => (KAMUS
 export const tanggalPanjang = (iso: string) => { const d = new Date(iso + 'T12:00:00'); return Number.isNaN(d.getTime()) ? iso : new Intl.DateTimeFormat(kini, { day: 'numeric', month: 'long', year: 'numeric' }).format(d); };
 export const hariPanjang = (d: Date) => new Intl.DateTimeFormat(kini === 'en' ? 'en-GB' : kini, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
 export const waktuPendek = (n: number) => new Intl.DateTimeFormat(kini, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(n);
+export const bulanTahun = (ym: string) => new Intl.DateTimeFormat(kini === 'en' ? 'en-GB' : kini, { month: 'long', year: 'numeric' }).format(new Date(`${ym}-15T12:00:00`));

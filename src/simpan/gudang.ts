@@ -23,7 +23,8 @@ export async function tutupGudang() { if (janji) (await janji).close(); janji = 
 const terbaru = (a: Halaman, b: Halaman) => b.tanggal.localeCompare(a.tanggal) || b.dibuat - a.dibuat;
 export const semuaHalaman = async () => (await bukaGudang()).getAll('halaman');
 export const ambilHalaman = async (id: string) => (await bukaGudang()).get('halaman', id);
-export const daftarHalaman = async (jurnalId?: string) => (jurnalId ? await (await bukaGudang()).getAllFromIndex('halaman', 'jurnal', jurnalId) : await semuaHalaman()).filter((h) => !h.dibuang).sort(terbaru);
+export const daftarHalaman = async (jurnalId?: string) => (jurnalId ? await (await bukaGudang()).getAllFromIndex('halaman', 'jurnal', jurnalId) : await semuaHalaman()).filter((h) => !h.dibuang && h.jenis !== 'sampul').sort(terbaru);
+export const daftarSampul = async () => (await semuaHalaman()).filter((h) => !h.dibuang && h.jenis === 'sampul').sort((a, b) => b.diubah - a.diubah);
 export const daftarSampah = async () => (await semuaHalaman()).filter((h) => h.dibuang).sort((a, b) => b.dibuang! - a.dibuang!);
 
 /** `diubahTerakhir` adalah versi yang terakhir dibaca. Jika di gudang sudah ada versi lain, tidak ada yang ditimpa. */

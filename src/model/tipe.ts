@@ -4,7 +4,12 @@ export const LATAR = ['kotak', 'awan', 'malam', 'kelopak'] as const;
 export type Latar = (typeof LATAR)[number];
 export const KERTAS_HALAMAN = ['tema', 'titik', 'garis', 'kotak', 'merahmuda', 'biru', 'kuning', 'putih'] as const;
 export type KertasHalaman = (typeof KERTAS_HALAMAN)[number];
-export type NamaSusunan = 'kosong' | 'kolase' | 'harian' | 'pekan' | 'kartupos' | 'suasana' | 'syukur' | 'bacaan' | 'resep';
+export const SAMPUL = ['sampulMaskot', 'sampulLabel', 'sampulFoto', 'sampulBingkai', 'sampulPita', 'sampulPolos'] as const;
+export type NamaSampul = (typeof SAMPUL)[number];
+export const POLA_SAMPUL = ['polos', 'kotak', 'garis', 'titik'] as const;
+/** Warna dan pola sampul pilihan sendiri. Jika tidak ada, sampul memakai pola temanya. */
+export type AlasSampul = { warna: string; motif: string; pola: (typeof POLA_SAMPUL)[number] };
+export type NamaSusunan = 'kosong' | 'kolase' | 'harian' | 'pekan' | 'kartupos' | 'suasana' | 'syukur' | 'bacaan' | 'resep' | NamaSampul | 'bukuJudul' | 'bukuBulan';
 export const HURUF_TEKS = ['tangan', 'gembul', 'rapi', 'caveat', 'patrick', 'indie', 'shadows', 'kalam', 'mali', 'playpen', 'fredoka', 'amatic', 'dancing', 'pacifico', 'mesin'] as const;
 export type HurufTeks = (typeof HURUF_TEKS)[number];
 
@@ -35,9 +40,14 @@ export type Halaman = {
   tanpa?: string[];
   /** Huruf tiap kotak template. Jika tidak ada, memakai tulisan tangan. */
   hurufKotak?: Record<string, HurufTeks>;
+  /** Sampul dihias seperti halaman, tetapi tidak ikut di daftar halaman jurnal. */
+  jenis?: 'sampul';
+  alas?: AlasSampul;
+  /** Sampul yang dipasang tepat sebelum halaman ini di buku. */
+  sampulId?: string;
   dibuat: number; diubah: number; dibuang?: number;
 };
-export type Jurnal = { id: string; nama: string; warna: string; stiker: string; dibuat: number };
+export type Jurnal = { id: string; nama: string; warna: string; stiker: string; dibuat: number; sampulId?: string };
 export type Foto = { id: string; blob: Blob; lebar: number; tinggi: number; dibuat: number };
 export const LEBAR = 320;
 export const TINGGI = 440;

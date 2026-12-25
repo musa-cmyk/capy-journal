@@ -1,4 +1,4 @@
-import type { Benda, Halaman, Hewan, NamaSusunan, Nota } from './tipe';
+import type { Benda, Halaman, Hewan, NamaSampul, NamaSusunan, Nota } from './tipe';
 
 export const idBaru = () => crypto.randomUUID();
 export const hariIni = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -17,3 +17,10 @@ export const benda = {
   teks: (isi: string): Benda => ({ ...letak(150), jenis: 'teks', isi, huruf: 'tangan', ukuran: 22, warna: '#3a1a2c' }),
   nota: (nota: Nota, isi: string): Benda => ({ ...letak(118, 3), jenis: 'teks', isi, huruf: 'tangan', ukuran: 20, warna: '#3a1a2c', nota }),
 };
+
+/** Sampul baru. Sampul bermaskot langsung berisi maskotnya supaya bisa digeser atau diganti. */
+export const sampulBaru = (o: { susunan: NamaSampul; tema: string; maskot: Hewan }): Halaman => ({
+  ...halamanBaru({ jurnalId: 'sampul', susunan: o.susunan, tema: o.tema }), jenis: 'sampul',
+  benda: o.susunan === 'sampulMaskot' ? [{ ...benda.maskot(o.maskot), x: 160, y: 262, lebar: 214 }] : [],
+});
+export const jadiSampul = (h: Halaman): Halaman => { const { sampulId: _, dibuang: __, ...sisa } = h; return { ...sisa, id: idBaru(), jurnalId: 'sampul', jenis: 'sampul', dibuat: Date.now(), diubah: 0 }; };

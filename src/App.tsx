@@ -10,6 +10,8 @@ import { LayarJurnal } from './layar/Jurnal';
 import { Lainnya } from './layar/Lainnya';
 import { LayarTemplate } from './layar/Template';
 import { Sambutan } from './layar/Sambutan';
+import { LayarSampul } from './layar/Sampul';
+import { LayarKabar } from './layar/Kabar';
 import { LayarBahasa, LayarMaskot, LayarTema } from './layar/Sesuaikan';
 import { LayarSuasana } from './layar/Suasana';
 import { LembarMasuk } from './layar/Masuk';
@@ -17,6 +19,7 @@ import { LayarCadangan, LayarSampah } from './layar/Simpanan';
 import { Editor } from './layar/Editor';
 
 const LayarCetak = lazy(() => import('./layar/Cetak').then((m) => ({ default: m.LayarCetak })));
+const LayarBuku = lazy(() => import('./layar/Buku').then((m) => ({ default: m.LayarBuku })));
 const rute = () => location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
 const useRute = () => { const r = useSyncExternalStore((f) => { addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, () => location.hash); return [r, rute()] as const; };
 
@@ -43,9 +46,9 @@ export function App({ gudang }: { gudang: boolean }) {
   if (nama === 'halaman') return <Pengaman key={hash}><Editor id={a} /><LembarMasuk /><Kabar /></Pengaman>;
   const layar: Record<string, ReactNode> = {
     '': <Beranda />, jurnal: <LayarJurnal id={a} />, template: <LayarTemplate jurnal={a} />, cetak: <LayarCetak awal={a ? [a, b].filter(Boolean) : []} />, lainnya: <Lainnya />,
-    tema: <LayarTema />, maskot: <LayarMaskot />, bahasa: <LayarBahasa />, suasana: <LayarSuasana />, cadangan: <LayarCadangan />, sampah: <LayarSampah />,
+    tema: <LayarTema />, maskot: <LayarMaskot />, bahasa: <LayarBahasa />, suasana: <LayarSuasana />, cadangan: <LayarCadangan />, sampah: <LayarSampah />, sampul: <LayarSampul buka={a} />, buku: <LayarBuku />, kabar: <LayarKabar />,
   };
-  const induk = nama === 'jurnal' ? '' : NAV.some((n) => n[0] === nama) ? nama : 'lainnya';
+  const induk = ['jurnal', 'sampul', 'kabar'].includes(nama) ? '' : nama === 'buku' ? 'cetak' : NAV.some((n) => n[0] === nama) ? nama : 'lainnya';
   return (
     <Pengaman key={hash}>
       <Latar jenis="tema" />

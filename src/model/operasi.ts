@@ -14,7 +14,7 @@ export type Aksi =
   | { aksi: 'kembalikan' }
   | { aksi: 'usap'; titik: number[]; r: number; coretanSaja: boolean; tinggi: (b: Benda) => number }
   | { aksi: 'bidang'; kunci: string; isi: string }
-  | { aksi: 'halaman'; isi: Partial<Pick<Halaman, 'judul' | 'tanggal' | 'kertas' | 'latar' | 'tema' | 'polos'>> };
+  | { aksi: 'halaman'; isi: Partial<Pick<Halaman, 'judul' | 'tanggal' | 'kertas' | 'latar' | 'tema' | 'polos' | 'alas' | 'sampulId'>> };
 
 const jepit = (n: number, a: number, b: number) => Math.min(b, Math.max(a, Number.isFinite(n) ? n : a));
 const bulat = (n: number) => Math.round(n * 100) / 100;

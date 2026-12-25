@@ -1,7 +1,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { SUSUNAN } from '../tema/susunan';
 import { TEMA } from '../tema/template';
-import { BINGKAI, HEWAN, HURUF_TEKS, KERTAS_HALAMAN, LATAR, NOTA, TEPI, type Foto, type Halaman, type Jurnal } from '../model/tipe';
+import { BINGKAI, HEWAN, HURUF_TEKS, KERTAS_HALAMAN, LATAR, NOTA, POLA_SAMPUL, TEPI, type Foto, type Halaman, type Jurnal } from '../model/tipe';
 import { bukaGudang, daftarJurnal, fotoDipakai, semuaHalaman } from './gudang';
 import { aturSetelan, setelan, type Setelan } from './setelan';
 
@@ -33,9 +33,11 @@ const pilihan = (x: any, f: (x: any) => boolean) => x === undefined || f(x);
 const tambahanSah = (b: any) => pilihan(b.hapusan, (u) => Array.isArray(u) && u.every((x) => x && angka(x.r) && Array.isArray(x.t) && x.t.every(angka)))
   && (b.jenis !== 'foto' || (BINGKAI.includes(b.bingkai) && pilihan(b.warnaBingkai, teks) && pilihan(b.asli, (x) => teks(x) && ID.test(x)) && pilihan(b.tepi, (x) => x && TEPI.includes(x.jenis) && teks(x.warna) && angka(x.tebal) && teks(x.jalur) && /^[MQLZ\d\s.-]{0,40000}$/.test(x.jalur))))
   && (b.jenis !== 'teks' || pilihan(b.nota, (x) => x && NOTA.includes(x.bentuk) && teks(x.warna)));
-const halamanSah = (h: any) => h && h.v === 1 && teks(h.id) && ID.test(h.id) && teks(h.jurnalId) && teks(h.judul) && teks(h.tanggal) && Object.hasOwn(TEMA, h.tema) && Object.hasOwn(SUSUNAN, h.susunan) && KERTAS_HALAMAN.includes(h.kertas) && LATAR.includes(h.latar)
+const WARNA = /^#[0-9a-f]{6}$/i, idSah = (x: unknown) => teks(x) && ID.test(x);
+const sampulSah = (h: any) => pilihan(h.jenis, (x) => x === 'sampul') && pilihan(h.sampulId, idSah) && pilihan(h.alas, (x) => x && WARNA.test(x.warna) && WARNA.test(x.motif) && POLA_SAMPUL.includes(x.pola));
+const halamanSah = (h: any) => h && h.v === 1 && sampulSah(h) && teks(h.id) && ID.test(h.id) && teks(h.jurnalId) && teks(h.judul) && teks(h.tanggal) && Object.hasOwn(TEMA, h.tema) && Object.hasOwn(SUSUNAN, h.susunan) && KERTAS_HALAMAN.includes(h.kertas) && LATAR.includes(h.latar)
   && pilihan(h.hurufKotak, (x) => x && typeof x === 'object' && Object.values(x).every((v) => HURUF_TEKS.includes(v as never))) && (h.tanpa === undefined || (Array.isArray(h.tanpa) && h.tanpa.every(teks))) && angka(h.diubah) && angka(h.dibuat) && h.bidang && typeof h.bidang === 'object' && Object.values(h.bidang).every(teks) && Array.isArray(h.benda) && h.benda.every((b: any) => bendaSah(b) && tambahanSah(b));
-const jurnalSah = (j: any) => j && teks(j.id) && ID.test(j.id) && teks(j.nama) && /^#[0-9a-f]{6}$/i.test(j.warna) && teks(j.stiker) && angka(j.dibuat);
+const jurnalSah = (j: any) => j && teks(j.id) && ID.test(j.id) && teks(j.nama) && /^#[0-9a-f]{6}$/i.test(j.warna) && teks(j.stiker) && angka(j.dibuat) && pilihan(j.sampulId, idSah);
 
 /** Menggabungkan cadangan. Versi yang lebih baru menang, dan tidak ada yang dihapus. */
 export async function bacaCadangan(berkas: Blob): Promise<{ baru: number; diperbarui: number }> {
@@ -46,7 +48,7 @@ export async function bacaCadangan(berkas: Blob): Promise<{ baru: number; diperb
   if (![isi.jurnal, isi.halaman, isi.foto].every(Array.isArray) || !isi.halaman.every(halamanSah) || !isi.jurnal.every(jurnalSah) || !isi.foto.every((f) => ID.test(f.id) && zip[`foto/${f.id}`])) throw new Error('rusak');
   const db = await bukaGudang(), tx = db.transaction(['jurnal', 'halaman', 'foto'], 'readwrite');
   let baru = 0, diperbarui = 0;
-  for (const j of isi.jurnal) if (!(await tx.objectStore('jurnal').get(j.id))) await tx.objectStore('jurnal').put(j);
+  for (const j of isi.jurnal) { const lama = await tx.objectStore('jurnal').get(j.id); if (!lama) await tx.objectStore('jurnal').put(j); else if (!lama.sampulId && j.sampulId) await tx.objectStore('jurnal').put({ ...lama, sampulId: j.sampulId }); }
   for (const f of isi.foto) if (!(await tx.objectStore('foto').get(f.id))) await tx.objectStore('foto').put({ id: f.id, lebar: f.lebar, tinggi: f.tinggi, dibuat: Date.now(), blob: new Blob([zip[`foto/${f.id}`]! as BlobPart], { type: f.tipe }) });
   for (const h of isi.halaman) {
     const lama = await tx.objectStore('halaman').get(h.id);

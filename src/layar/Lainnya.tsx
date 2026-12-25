@@ -3,12 +3,19 @@ import { akun, boleh, ID_KLIEN, keluar } from '../akun/akun';
 import { t, type Kunci } from '../bahasa';
 import { aturSetelan, useSetelan } from '../simpan/setelan';
 import { Ikon, type NamaIkon } from '../ui/Ikon';
-import { Kepala, Maskot, Tanya } from '../ui/dasar';
+import { useKabar } from '../simpan/kabar';
+import { kabari, Kepala, Maskot, Tanya } from '../ui/dasar';
 
-const DAFTAR: [string, NamaIkon, Kunci][] = [['tema', 'tema', 'lain.tema'], ['maskot', 'maskot', 'lain.maskot'], ['suasana', 'musik', 'lain.suasana'], ['bahasa', 'bahasa', 'lain.bahasa'], ['cadangan', 'cadangan', 'lain.cadangan'], ['sampah', 'hapus', 'lain.sampah']];
+const DAFTAR: [string, NamaIkon, Kunci][] = [['sampul', 'sampul', 'sampul.judul'], ['buku', 'buku', 'buku.judul'], ['tema', 'tema', 'lain.tema'], ['maskot', 'maskot', 'lain.maskot'], ['suasana', 'musik', 'lain.suasana'], ['bahasa', 'bahasa', 'lain.bahasa'], ['cadangan', 'cadangan', 'lain.cadangan'], ['sampah', 'hapus', 'lain.sampah']];
 const REPO = 'https://github.com/musa-cmyk/capy-journal';
+const SITUS = 'https://musa-cmyk.github.io/capy-journal/';
+async function bagikan() {
+  const isi = { title: 'Capy Journal', text: t('bagikan.isi'), url: SITUS };
+  if (navigator.share) { try { await navigator.share(isi); return; } catch (e) { if ((e as Error).name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(`${isi.text} ${SITUS}`); kabari(t('bagikan.disalin')); } catch { kabari(t('bagikan.gagal', { url: SITUS }), 12000); }
+}
 export function Lainnya() {
-  const s = useSetelan(), a = akun(), [tanya, aturTanya] = useState(false);
+  const { donasi } = useKabar(), s = useSetelan(), a = akun(), [tanya, aturTanya] = useState(false);
   return (
     <main className="layar sempit">
       <Kepala judul={t('nav.lainnya')} />
@@ -20,7 +27,8 @@ export function Lainnya() {
         <h2>Capy Journal</h2><p className="kecil">{t('tentang.versi', { v: __VERSI__ })}</p>
         <p>{t('tentang.isi')}</p>
         <p>{t('tentang.oleh')} <a href="https://github.com/musa-cmyk" target="_blank" rel="noreferrer">musa-cmyk · Ruang Digital</a></p>
-        <a className="tombol lembut" href="https://saweria.co/pixeldev" target="_blank" rel="noreferrer"><Ikon n="hati" />{t('tentang.dukung')}</a>
+        <button type="button" className="tombol" onClick={() => void bagikan()}><Ikon n="bagikan" />{t('bagikan.tombol')}</button>
+        <a className="tombol lembut" href={donasi} target="_blank" rel="noreferrer"><Ikon n="hati" />{t('tentang.dukung')}</a>
         <p className="kecil tautan"><a href={REPO} target="_blank" rel="noreferrer">{t('tentang.kode')}</a><a href={`${import.meta.env.BASE_URL}privasi.html`} target="_blank" rel="noreferrer">{t('tentang.privasi')}</a><a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noreferrer">{t('tentang.lisensi')}</a><a href={`${REPO}/blob/main/LISENSI-PUSTAKA.md`} target="_blank" rel="noreferrer">{t('tentang.pustaka')}</a></p>
       </section>
       {tanya && <Tanya pesan={t('masuk.keluarTanya')} ya={t('masuk.keluar')} tutup={() => aturTanya(false)} jalankan={keluar} />}

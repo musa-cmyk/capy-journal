@@ -2,13 +2,14 @@ import type { NamaSusunan } from '../model/tipe';
 
 export type Kotak = {
   id: string; jenis: 'judul' | 'teks' | 'nota' | 'foto' | 'centang' | 'suasana' | 'hari';
-  x: number; y: number; w: number; h: number; ukuran?: number; putar?: number; alas?: boolean; garis?: boolean; label?: string;
+  x: number; y: number; w: number; h: number; ukuran?: number; putar?: number; alas?: boolean; tengah?: boolean; garis?: boolean; label?: string;
 };
 export type Susunan = {
-  jenis: 'harian' | 'liburan' | 'bacaan' | 'umum'; kepala: number; panel?: [number, number]; kotak: Kotak[];
+  jenis: 'harian' | 'liburan' | 'bacaan' | 'umum' | 'sampul'; kepala: number; panel?: [number, number]; kotak: Kotak[];
   washi: [x: number, y: number, w: number, putar: number][]; stiker: [ke: 0 | 1 | 2, x: number, y: number, w: number, putar: number][];
 };
 const judul: Kotak = { id: 'judul', jenis: 'judul', x: 22, y: 22, w: 276, h: 56, ukuran: 31, alas: true };
+const nama = (y: number): Kotak => ({ id: 'nama', jenis: 'nota', x: 86, y, w: 148, h: 34, ukuran: 21, tengah: true });
 const HARI = ['sen', 'sel', 'rab', 'kam', 'jum', 'sab', 'min', 'catatan'];
 
 export const SUSUNAN: Record<NamaSusunan, Susunan> = {
@@ -45,5 +46,13 @@ export const SUSUNAN: Record<NamaSusunan, Susunan> = {
     jenis: 'umum', kepala: 124, washi: [[196, 92, 74, 6]], stiker: [[0, 8, 74, 60, -10], [2, 254, 380, 50, 6]],
     kotak: [judul, { id: 'nota1', jenis: 'nota', x: 22, y: 134, w: 130, h: 142, ukuran: 18 }, { id: 'foto1', jenis: 'foto', x: 164, y: 102, w: 136, h: 158, putar: 3 }, { id: 'teks1', jenis: 'teks', x: 24, y: 296, w: 226, h: 126, ukuran: 19 }],
   },
+  sampulMaskot: { jenis: 'sampul', kepala: 440, washi: [], stiker: [[0, 14, 132, 72, -12], [1, 236, 140, 66, 12], [2, 22, 334, 58, 8]], kotak: [{ ...judul, x: 32, y: 40, w: 256, h: 86, ukuran: 42 }, nama(380)] },
+  sampulLabel: { jenis: 'sampul', kepala: 440, washi: [[108, 124, 104, -3]], stiker: [[0, 192, 48, 100, 12], [1, 24, 276, 86, -12], [2, 212, 284, 78, 8]], kotak: [{ ...judul, x: 34, y: 134, w: 252, h: 106, ukuran: 46 }, { id: 'sub', jenis: 'nota', x: 74, y: 246, w: 172, h: 34, ukuran: 20, tengah: true }, nama(376)] },
+  sampulFoto: { jenis: 'sampul', kepala: 440, washi: [[108, 26, 104, 4]], stiker: [[0, 226, 232, 76, 10], [1, 12, 248, 64, -12]], kotak: [{ id: 'foto1', jenis: 'foto', x: 52, y: 38, w: 216, h: 236, putar: -3 }, { ...judul, x: 34, y: 296, w: 252, h: 68, ukuran: 38 }, nama(380)] },
+  sampulBingkai: { jenis: 'sampul', kepala: 440, panel: [54, 332], washi: [], stiker: [[0, 112, 20, 96, 0], [1, 20, 338, 66, -10], [2, 236, 340, 62, 10]], kotak: [{ ...judul, x: 46, y: 130, w: 228, h: 96, ukuran: 44, alas: false, tengah: true }, { id: 'sub', jenis: 'teks', x: 56, y: 234, w: 208, h: 48, ukuran: 21, tengah: true }, { id: 'nama', jenis: 'teks', x: 70, y: 306, w: 180, h: 30, ukuran: 21, tengah: true }] },
+  sampulPita: { jenis: 'sampul', kepala: 440, washi: [[-12, 146, 344, 0], [-12, 266, 344, 0]], stiker: [[0, 110, 34, 100, 0], [1, 36, 306, 62, -10], [2, 222, 306, 62, 10]], kotak: [{ ...judul, x: 20, y: 174, w: 280, h: 88, ukuran: 44 }, nama(376)] },
+  sampulPolos: { jenis: 'sampul', kepala: 440, washi: [], stiker: [], kotak: [] },
+  bukuJudul: { jenis: 'sampul', kepala: 0, washi: [[108, 88, 104, -3]], stiker: [[0, 128, 278, 64, 0]], kotak: [{ ...judul, x: 28, y: 118, w: 264, h: 100, ukuran: 44, alas: false, tengah: true }, { id: 'sub', jenis: 'teks', x: 40, y: 224, w: 240, h: 40, ukuran: 21, tengah: true }, { id: 'nama', jenis: 'teks', x: 40, y: 366, w: 240, h: 34, ukuran: 23, tengah: true }] },
+  bukuBulan: { jenis: 'sampul', kepala: 0, washi: [[108, 142, 104, -3]], stiker: [[0, 214, 84, 66, 10], [2, 44, 290, 54, -8]], kotak: [{ ...judul, x: 28, y: 170, w: 264, h: 78, ukuran: 50, alas: false, tengah: true }, { id: 'sub', jenis: 'teks', x: 40, y: 250, w: 240, h: 40, ukuran: 21, tengah: true }] },
 };
 export const URUTAN_SUSUNAN: NamaSusunan[] = ['kolase', 'harian', 'kartupos', 'suasana', 'bacaan', 'syukur', 'resep', 'pekan'];

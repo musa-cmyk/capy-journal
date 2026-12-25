@@ -3,14 +3,14 @@ import { t } from '../bahasa';
 import { bersihkanCetakan, buatPdf, cetak } from '../cetak/pdf';
 import { jepitUkuran, KERTAS, tataLetak, type Kertas } from '../cetak/tataLetak';
 import { hariIni } from '../model/baku';
-import { daftarHalaman } from '../simpan/gudang';
+import { daftarHalaman, daftarSampul } from '../simpan/gudang';
 import { bunyi } from '../suara';
 import { Ikon } from '../ui/Ikon';
 import { kabari, Kepala, Pilihan, unduh, useMuat } from '../ui/dasar';
 import { KartuHalaman } from '../ui/halaman';
 
 export function LayarCetak({ awal }: { awal: string[] }) {
-  const [semua] = useMuat(() => daftarHalaman(), []), [pilih, aturPilih] = useState<string[]>(awal), [nama, aturNama] = useState('A4'), [bebas, aturBebas] = useState({ l: '210', t: '297' });
+  const [semua] = useMuat(async () => [...(await daftarHalaman()), ...(await daftarSampul())], []), [pilih, aturPilih] = useState<string[]>(awal), [nama, aturNama] = useState('A4'), [bebas, aturBebas] = useState({ l: '210', t: '297' });
   const [jumlah, aturJumlah] = useState<'1' | '2' | '4'>('1'), [arah, aturArah] = useState<'tegak' | 'mendatar'>('tegak'), [maju, aturMaju] = useState('');
   useEffect(() => bersihkanCetakan, []);
   useEffect(() => { if (semua && !semua.some((h) => pilih.includes(h.id))) aturPilih(semua.slice(0, 1).map((h) => h.id)); }, [semua]);
@@ -21,7 +21,7 @@ export function LayarCetak({ awal }: { awal: string[] }) {
   const kerjakan = async (f: (m: (i: number, n: number) => void) => Promise<void>) => { try { await f((i, n) => aturMaju(t('cetak.proses', { i, n }))); } catch { kabari(t('cetak.gagal')); } aturMaju(''); };
   return (
     <main className="layar cetak">
-      <Kepala judul={t('cetak.judul')} ke="/" />
+      <Kepala judul={t('cetak.judul')} ke="/" kanan={<a className="tombol lembut kecilan" href="#/buku"><Ikon n="buku" />{t('buku.judul')}</a>} />
       {!semua.length ? <p className="kartu">{t('cetak.kosong')}</p> : <div className="dua-kolom">
         <div>
           <div className="lembar-contoh"><div style={{ aspectRatio: `${k.lebar}/${k.tinggi}`, width: `min(100%, ${(300 * k.lebar) / k.tinggi}px)` }}>{letak.map((x, i) => <div key={i} style={{ left: `${(x.x / k.lebar) * 100}%`, top: `${(x.y / k.tinggi) * 100}%`, width: `${(x.lebar / k.lebar) * 100}%`, aspectRatio: '320/440' }}>{dipilih[i] && <KartuHalaman halaman={dipilih[i]} kunci={`cetak${i}${dipilih[i].id}`} />}</div>)}</div></div>
