@@ -65,3 +65,11 @@ test('gerak dan suara tetap mati setelah dimuat ulang; kurangi gerakan menghenti
   await expect(latar).toHaveCSS('animation-play-state', 'paused'); await expect(p.getByRole('switch', { name: 'Efek suara' })).not.toBeChecked();
   await p.getByRole('switch', { name: 'Latar bergerak' }).click(); await p.emulateMedia({ reducedMotion: 'reduce' }); await expect(latar).toHaveCSS('animation-name', 'none');
 });
+test.describe(() => {
+test.use({ locale: 'en-US' });
+test('jurnal awal mengikuti bahasa yang dipilih di layar sambutan', async ({ page: p }) => {
+  await p.goto('./'); await p.getByRole('button', { name: 'Indonesia' }).click(); await masuk2(p);
+  await expect(p.locator('.sampul span')).toHaveText(['Harian', 'Liburan', 'Bacaan']);
+});
+});
+const masuk2 = async (p: import('@playwright/test').Page) => { await p.getByRole('textbox').fill('Nara'); await p.getByRole('button', { name: 'Mulai menghias' }).click(); };

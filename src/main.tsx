@@ -5,20 +5,17 @@ import './gaya.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { aturBahasa, bahasaAwal } from './bahasa';
-import { daftarHalaman, daftarJurnal, simpanJurnal, bersihkanSampah } from './simpan/gudang';
+import { bersihkanSampah, bukaGudang } from './simpan/gudang';
+import { siapkanJurnal } from './simpan/jurnalAwal';
 import { setelan } from './simpan/setelan';
 import { siapkanSuara } from './suara';
-import { idBaru } from './model/baku';
-import { t } from './bahasa';
 
 aturBahasa(setelan().bahasa || bahasaAwal(navigator.languages));
 siapkanSuara();
 const huruf = Promise.all(['700 20px Gaegu', "600 20px 'DynaPuff Variable'", "600 20px 'Plus Jakarta Sans Variable'"].map((f) => document.fonts.load(f)));
 const siap = (async () => {
-  if (!(await daftarJurnal()).length && !(await daftarHalaman()).length) {
-    const awal = [['jurnal.harian', '#d9274b', 'hati'], ['jurnal.liburan', '#7cbdec', 'bintang'], ['jurnal.bacaan', '#ffd95a', 'ceri']] as const;
-    for (const [i, [n, warna, stiker]] of awal.entries()) await simpanJurnal({ id: idBaru(), nama: t(n), warna, stiker, dibuat: Date.now() + i });
-  }
+  await bukaGudang();
+  if (setelan().sudahMulai) await siapkanJurnal();
   void bersihkanSampah().catch(() => {});
   void navigator.storage?.persist?.().catch(() => {});
 })().then(() => true, () => false);
