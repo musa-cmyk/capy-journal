@@ -44,7 +44,7 @@ type Gerak = { jenis: 'benda'; id: string; x: number; y: number; ox: number; oy:
 
 function Meja({ awal }: { awal: Halaman }) {
   const s = useSetelan(), riwayat = useRef<Riwayat>(null!), [h, aturH] = useState(awal), [status, aturStatus] = useState<StatusSimpan>('tersimpan');
-  const [alat, aturAlat] = useState<Alat>('stiker'), [pilih, aturPilih] = useState(''), [isian, aturIsian] = useState<Kotak | null>(null), [ubahTeks, aturUbahTeks] = useState(''), [tanya, aturTanya] = useState(false);
+  const [alat, aturAlat] = useState<Alat>('stiker'), [pilih, aturPilih] = useState(''), [isian, aturIsian] = useState<Kotak | null>(null), [ubahTeks, aturUbahTeks] = useState(''), [tanya, aturTanya] = useState(false), [rinci, aturRinci] = useState(false);
   const [goresan, aturGoresan] = useState<number[]>([]), [warna, aturWarna] = useState('#d9274b'), [tebal, aturTebal] = useState(5);
   riwayat.current ??= buatRiwayat(awal);
   const kini = useRef(h), kertas = useRef<HTMLDivElement>(null), gerak = useRef<Gerak | null>(null), jari = useRef(new Map<number, { x: number; y: number }>()), gores = useRef<number[]>([]), berkas = useRef<HTMLInputElement>(null), tujuan = useRef('');
@@ -62,7 +62,7 @@ function Meja({ awal }: { awal: Halaman }) {
   const tetapkan = () => { if (kini.current !== riwayat.current.kini) { riwayat.current.catat(kini.current); penyimpan.jadwalkan(kini.current); } };
   const lakukan = (...a: Aksi[]) => { tampil(a.reduce(terapkan, kini.current)); tetapkan(); };
   const mundur = (arah: 'batal' | 'ulang') => { tetapkan(); tampil(riwayat.current[arah]()); penyimpan.jadwalkan(kini.current); bunyi('batal'); };
-  const tambah = (x: Benda) => { const n = kini.current.benda.length % 5; lakukan({ aksi: 'tambah', benda: { ...x, x: x.x + (n - 2) * 16, y: x.y + (n - 2) * 14 } }); aturPilih(x.id); bunyi('tempel'); };
+  const tambah = (x: Benda) => { const n = kini.current.benda.length % 5; lakukan({ aksi: 'tambah', benda: { ...x, x: x.x + (n - 2) * 16, y: x.y + (n - 2) * 14 } }); aturPilih(x.id); aturRinci(false); bunyi('tempel'); };
   const hapus = (id: string) => { lakukan({ aksi: 'hapus', id }); aturPilih(''); bunyi('batal'); };
   const gandakan = (x: Benda) => { const baru = { ...x, id: idBaru(), x: Math.min(300, x.x + 18), y: Math.min(420, x.y + 18) }; lakukan({ aksi: 'tambah', benda: baru }); aturPilih(baru.id); bunyi('tempel'); };
   const pilihFoto = (ke: string) => { tujuan.current = ke; berkas.current!.click(); };
@@ -90,7 +90,7 @@ function Meja({ awal }: { awal: Halaman }) {
     if (el.closest('[data-gagang]') && b) { gerak.current = { jenis: 'gagang', id: b.id, ...ukur(p, b), lebar: b.lebar, putar: b.putar }; return; }
     if (alat === 'coret' && !b) { gerak.current = { jenis: 'coret' }; gores.current = [p.x, p.y]; aturGoresan([p.x, p.y]); return; }
     const kena = el.closest('[data-benda]')?.getAttribute('data-benda'), x = kena && kini.current.benda.find((v) => v.id === kena);
-    if (x) { if (pilih !== x.id) bunyi('pilih'); aturPilih(x.id); gerak.current = { jenis: 'benda', id: x.id, x: p.x, y: p.y, ox: x.x, oy: x.y, pindah: false }; return; }
+    if (x) { if (pilih !== x.id) bunyi('pilih'); aturPilih(x.id); aturRinci(true); gerak.current = { jenis: 'benda', id: x.id, x: p.x, y: p.y, ox: x.x, oy: x.y, pindah: false }; return; }
     gerak.current = { jenis: 'ketuk', ...p, kotak: el.closest('[data-kotak]')?.getAttribute('data-kotak') ?? undefined, hari: el.closest('[data-hari]')?.getAttribute('data-hari') ?? undefined, centang: el.getAttribute('data-centang') ?? undefined };
   };
   const jalan = (e: Tunjuk<HTMLDivElement>) => {
@@ -151,7 +151,7 @@ function Meja({ awal }: { awal: Halaman }) {
   });
 
   const tinggi = b ? tinggiBenda(b) : 0, tw = b ? Math.max(b.lebar, 28) + 8 : 0, th = Math.max(tinggi, 28) + 8, teksB = b?.jenis === 'teks' ? b : null;
-  const lapisan = <ul className="lapisan">{!h.benda.length && <li className="kecil">{t('editor.lapisanKosong')}</li>}{[...h.benda].reverse().map((x) => <li key={x.id}><button type="button" aria-pressed={x.id === pilih} onClick={() => aturPilih(x.id === pilih ? '' : x.id)}><span className="mini">{x.jenis === 'stiker' ? <Stiker nama={x.nama} /> : x.jenis === 'maskot' ? <Maskot hewan={x.hewan} /> : <Ikon n={x.jenis === 'teks' ? 'tulis' : x.jenis === 'coretan' ? 'coret' : x.jenis} />}</span>{namaBenda(x)}</button><TombolIkon ikon="hapus" label={`${t('hapus')} ${namaBenda(x)}`} onClick={() => hapus(x.id)} /></li>)}</ul>;
+  const lapisan = <ul className="lapisan">{!h.benda.length && <li className="kecil">{t('editor.lapisanKosong')}</li>}{[...h.benda].reverse().map((x) => <li key={x.id}><button type="button" aria-pressed={x.id === pilih} onClick={() => { aturPilih(x.id === pilih ? '' : x.id); aturRinci(true); }}><span className="mini">{x.jenis === 'stiker' ? <Stiker nama={x.nama} /> : x.jenis === 'maskot' ? <Maskot hewan={x.hewan} /> : <Ikon n={x.jenis === 'teks' ? 'tulis' : x.jenis === 'coretan' ? 'coret' : x.jenis} />}</span>{namaBenda(x)}</button><TombolIkon ikon="hapus" label={`${t('hapus')} ${namaBenda(x)}`} onClick={() => hapus(x.id)} /></li>)}</ul>;
   const panel: Record<Alat, () => React.ReactNode> = {
     stiker: () => <div className="kisi-stiker">{STIKER.map((n) => <button type="button" key={n} aria-label={`${t('jenis.stiker')} ${n}`} onClick={() => tambah(buat.stiker(n))}><Stiker nama={n} /></button>)}</div>,
     maskot: () => <div className="kisi-stiker">{HEWAN.map((n) => <button type="button" key={n} aria-label={t(`hewan.${n}`)} onClick={() => tambah(buat.maskot(n))}><Maskot hewan={n} /></button>)}</div>,
@@ -205,8 +205,8 @@ function Meja({ awal }: { awal: Halaman }) {
         <span className="status" role="status">{status === 'tersimpan' ? t('editor.tersimpan') : status === 'menyimpan' ? t('editor.menyimpan') : ''}</span>
       </div>
       <section className="alat" aria-label={t('editor.alat')}>
-        <div className="deret-alat" role="group" aria-label={t('editor.alat')}>{ALAT.map((a) => <button type="button" key={a} className={a === 'lapisan' ? 'sempit-saja' : ''} aria-pressed={alat === a && !b} onClick={() => { aturPilih(''); aturAlat(a); bunyi('pilih'); }}><Ikon n={a as NamaIkon} />{t(`alat.${a}`)}</button>)}</div>
-        <div className="isi-alat" key={b ? 'benda' : alat}>{panelBenda || panel[alat]()}</div>
+        <div className="deret-alat" role="group" aria-label={t('editor.alat')}>{ALAT.map((a) => <button type="button" key={a} className={a === 'lapisan' ? 'sempit-saja' : ''} aria-pressed={alat === a && !(b && rinci)} onClick={() => { aturPilih(''); aturAlat(a); bunyi('pilih'); }}><Ikon n={a as NamaIkon} />{t(`alat.${a}`)}</button>)}</div>
+        <div className="isi-alat" key={b && rinci ? 'benda' : alat}>{b && rinci ? panelBenda : <>{b && <div className="terpilih"><strong>{namaBenda(b)}</strong><button type="button" className="tombol lembut kecilan" onClick={() => aturRinci(true)}>{t('editor.atur')}</button><TombolIkon ikon="hapus" label={t('hapus')} onClick={() => hapus(b.id)} /></div>}{panel[alat]()}</>}</div>
       </section>
       <aside><h2>{t('alat.lapisan')}</h2>{lapisan}</aside>
       <input ref={berkas} type="file" accept="image/*" hidden data-uji="foto" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void terimaFoto(f); }} />

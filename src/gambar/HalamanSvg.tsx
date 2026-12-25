@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import { t, tanggalPanjang, type Kunci } from '../bahasa';
 import type { Benda, Halaman, KertasHalaman } from '../model/tipe';
 import { SUSUNAN, type Kotak } from '../tema/susunan';
@@ -64,7 +64,7 @@ export function tinggiBenda(b: Benda): number {
 }
 const garisCoretan = (p: number[]) => { let d = `M${p[0]} ${p[1]}`; if (p.length < 5) return d + `L${p[2] ?? p[0]} ${p[3] ?? p[1]}`; for (let i = 2; i < p.length - 2; i += 2) d += `Q${p[i]} ${p[i + 1]} ${(p[i]! + p[i + 2]!) / 2} ${(p[i + 1]! + p[i + 3]!) / 2}`; return d + `L${p[p.length - 2]} ${p[p.length - 1]}`; };
 
-function GambarBenda({ b, foto, id }: { b: Benda; foto?: Prop['foto']; id: string }) {
+const GambarBenda = memo(function GambarBenda({ b, url, id }: { b: Benda; url?: string; id: string }) {
   const w = b.lebar, h = tinggiBenda(b);
   switch (b.jenis) {
     case 'stiker': return <Isi svg={stikerSvg(b.nama)} w={w} asal={100} x={-w / 2} y={-w / 2} />;
@@ -73,7 +73,7 @@ function GambarBenda({ b, foto, id }: { b: Benda; foto?: Prop['foto']; id: strin
     case 'teks': return <TeksSvg teks={b.isi} x={-w / 2} y={-h / 2} w={w} huruf={b.huruf} ukuran={b.ukuran} warna={b.warna} />;
     case 'coretan': return <path d={garisCoretan(b.titik)} transform={`scale(${w / b.asli[0]}) translate(${-b.asli[0] / 2} ${-b.asli[1] / 2})`} fill="none" stroke={b.warna} strokeWidth={b.tebal} strokeLinecap="round" strokeLinejoin="round" />;
     case 'foto': {
-      const pol = b.bingkai === 'polaroid', url = foto?.(b.fotoId), iw = pol ? w - 16 : w, ih = pol ? h - 38 : h;
+      const pol = b.bingkai === 'polaroid', iw = pol ? w - 16 : w, ih = pol ? h - 38 : h;
       return (
         <>
           <rect x={-w / 2 + 1.5} y={-h / 2 + 3.5} width={w} height={h} fill="#43122a" opacity={0.16} rx={pol ? 1 : 4} />
@@ -84,7 +84,7 @@ function GambarBenda({ b, foto, id }: { b: Benda; foto?: Prop['foto']; id: strin
       );
     }
   }
-}
+});
 
 export const nilaiCentang = (v = '') => ({ sudah: v.startsWith('1|'), isi: v.replace(/^[01]\|/, '') });
 const hariBulan = (iso: string) => { const [y, m] = iso.split('-').map(Number); return new Date(y || 2026, m || 1, 0).getDate(); };
@@ -162,7 +162,7 @@ export function HalamanSvg({ halaman: h, foto, mode = 'lihat', kunci, sembunyi }
         {s.kotak.map((k) => <GambarKotak key={k.id} k={k} h={h} tema={tema} foto={foto} mode={mode} />)}
         {!h.polos && s.washi.map(([x, y, w, r], i) => <g key={i} transform={`translate(${x + w / 2} ${y + 12}) rotate(${r})`} pointerEvents="none"><Washi pola={tema.washi} w={w} id={`${id}t${i}`} /></g>)}
         {!h.polos && s.stiker.map(([ke, x, y, w, r]) => <g key={ke} transform={`rotate(${r} ${x + w / 2} ${y + w / 2})`} pointerEvents="none"><Isi svg={stikerSvg(tema.stiker[ke])} w={w} asal={100} x={x} y={y} /></g>)}
-        {h.benda.filter((b) => b.id !== sembunyi).map((b) => <g key={b.id} data-benda={b.id} transform={`translate(${b.x} ${b.y}) rotate(${b.putar})`}><rect x={-Math.max(b.lebar, 28) / 2} y={-Math.max(tinggiBenda(b), 28) / 2} width={Math.max(b.lebar, 28)} height={Math.max(tinggiBenda(b), 28)} fill="transparent" /><GambarBenda b={b} foto={foto} id={id} /></g>)}
+        {h.benda.filter((b) => b.id !== sembunyi).map((b) => <g key={b.id} data-benda={b.id} transform={`translate(${b.x} ${b.y}) rotate(${b.putar})`}><rect x={-Math.max(b.lebar, 28) / 2} y={-Math.max(tinggiBenda(b), 28) / 2} width={Math.max(b.lebar, 28)} height={Math.max(tinggiBenda(b), 28)} fill="transparent" /><GambarBenda b={b} url={b.jenis === 'foto' ? foto?.(b.fotoId) : undefined} id={id} /></g>)}
       </g>
     </svg>
   );

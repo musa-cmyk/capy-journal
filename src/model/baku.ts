@@ -12,7 +12,7 @@ const letak = (lebar: number, putar = 0) => ({ id: idBaru(), x: 160, y: 220, leb
 export const benda = {
   stiker: (nama: string): Benda => ({ ...letak(76, -6), jenis: 'stiker', nama }),
   maskot: (hewan: Hewan): Benda => ({ ...letak(116), jenis: 'maskot', hewan }),
-  foto: (fotoId: string, rasio: number): Benda => ({ ...letak(150, -3), jenis: 'foto', fotoId, bingkai: 'polaroid', rasio }),
+  foto: (fotoId: string, rasio: number): Benda => ({ ...letak(Math.min(150, Math.max(70, 190 / rasio)), -3), jenis: 'foto', fotoId, bingkai: 'polaroid', rasio }),
   washi: (pola: number): Benda => ({ ...letak(96, -8), jenis: 'washi', pola }),
   teks: (isi: string): Benda => ({ ...letak(150), jenis: 'teks', isi, huruf: 'tangan', ukuran: 22, warna: '#3a1a2c' }),
 };

@@ -1,4 +1,4 @@
-// Membuat ikon aplikasi dari gambar maskot: npx vite-node alat/buat-ikon.mts, atau lihat "ikon" di package.json.
+// Membuat ikon aplikasi dari gambar maskot: npm run ikon
 import { writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { maskotSvg } from '../src/gambar/maskot.ts';

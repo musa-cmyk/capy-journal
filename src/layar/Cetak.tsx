@@ -13,6 +13,7 @@ export function LayarCetak({ awal }: { awal: string[] }) {
   const [semua] = useMuat(() => daftarHalaman(), []), [pilih, aturPilih] = useState<string[]>(awal), [nama, aturNama] = useState('A4'), [bebas, aturBebas] = useState({ l: '210', t: '297' });
   const [jumlah, aturJumlah] = useState<'1' | '2' | '4'>('1'), [arah, aturArah] = useState<'tegak' | 'mendatar'>('tegak'), [maju, aturMaju] = useState('');
   useEffect(() => bersihkanCetakan, []);
+  useEffect(() => { if (semua && !semua.some((h) => pilih.includes(h.id))) aturPilih(semua.slice(0, 1).map((h) => h.id)); }, [semua]);
   if (!semua) return <main className="layar" />;
   const dipilih = pilih.flatMap((id) => semua.filter((h) => h.id === id));
   const [a, b] = nama === 'bebas' ? [jepitUkuran(parseFloat(bebas.l)), jepitUkuran(parseFloat(bebas.t))] : KERTAS[nama]!;

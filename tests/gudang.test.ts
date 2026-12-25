@@ -80,3 +80,8 @@ test('cadangan rusak ditolak tanpa mengubah data', async () => {
   await expect(bacaCadangan(buat({ aplikasi: 'capy-journal', v: 1, jurnal: [], halaman: [{ id: 5 }], foto: [] }))).rejects.toThrow('rusak');
   expect(await g.semuaHalaman()).toHaveLength(1);
 });
+test('cadangan dengan nilai yang tidak dikenal ditolak supaya layar tidak rusak', async () => {
+  const buat = (halaman: object) => new Blob([zipSync({ 'data.json': strToU8(JSON.stringify({ aplikasi: 'capy-journal', v: 1, jurnal: [], halaman: [halaman], foto: [] })) }) as BlobPart]);
+  for (const salah of [{ kertas: 'emas' }, { latar: 'x' }, { susunan: 'toString' }, { tema: 'constructor' }, { benda: [{ ...benda.stiker('pita'), nama: 7 }] }, { benda: [{ ...benda.teks('a'), huruf: 'aneh' }] }]) await expect(bacaCadangan(buat({ ...h(), ...salah })), JSON.stringify(salah)).rejects.toThrow('rusak');
+  expect(await g.semuaHalaman()).toHaveLength(0);
+});

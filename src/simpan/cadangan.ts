@@ -1,6 +1,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { SUSUNAN } from '../tema/susunan';
-import { HEWAN, type Foto, type Halaman, type Jurnal } from '../model/tipe';
+import { TEMA } from '../tema/template';
+import { HEWAN, KERTAS_HALAMAN, LATAR, type Foto, type Halaman, type Jurnal } from '../model/tipe';
 import { bukaGudang, daftarJurnal, fotoDipakai, semuaHalaman } from './gudang';
 import { aturSetelan, setelan, type Setelan } from './setelan';
 
@@ -26,9 +27,9 @@ const angka = (n: unknown): n is number => typeof n === 'number' && Number.isFin
 const teks = (s: unknown): s is string => typeof s === 'string';
 const JENIS = ['stiker', 'maskot', 'foto', 'washi', 'teks', 'coretan'];
 const bendaSah = (b: any) => b && ID.test(b.id) && JENIS.includes(b.jenis) && [b.x, b.y, b.lebar, b.putar].every(angka)
-  && (b.jenis !== 'maskot' || HEWAN.includes(b.hewan)) && (b.jenis !== 'foto' || (ID.test(b.fotoId) && angka(b.rasio))) && (b.jenis !== 'teks' || (teks(b.isi) && angka(b.ukuran)))
-  && (b.jenis !== 'coretan' || (Array.isArray(b.titik) && b.titik.every(angka) && Array.isArray(b.asli) && b.asli.every(angka)));
-const halamanSah = (h: any) => h && h.v === 1 && teks(h.id) && ID.test(h.id) && teks(h.jurnalId) && teks(h.judul) && teks(h.tanggal) && teks(h.tema) && h.susunan in SUSUNAN
+  && (b.jenis !== 'maskot' || HEWAN.includes(b.hewan)) && (b.jenis !== 'foto' || (ID.test(b.fotoId) && angka(b.rasio))) && (b.jenis !== 'teks' || (teks(b.isi) && angka(b.ukuran) && ['tangan', 'gembul', 'rapi'].includes(b.huruf) && teks(b.warna))) && (b.jenis !== 'stiker' || teks(b.nama)) && (b.jenis !== 'washi' || angka(b.pola))
+  && (b.jenis !== 'coretan' || (Array.isArray(b.titik) && b.titik.every(angka) && teks(b.warna) && angka(b.tebal) && Array.isArray(b.asli) && b.asli.length === 2 && b.asli.every((n: unknown) => angka(n) && n > 0)));
+const halamanSah = (h: any) => h && h.v === 1 && teks(h.id) && ID.test(h.id) && teks(h.jurnalId) && teks(h.judul) && teks(h.tanggal) && Object.hasOwn(TEMA, h.tema) && Object.hasOwn(SUSUNAN, h.susunan) && KERTAS_HALAMAN.includes(h.kertas) && LATAR.includes(h.latar)
   && angka(h.diubah) && angka(h.dibuat) && h.bidang && typeof h.bidang === 'object' && Object.values(h.bidang).every(teks) && Array.isArray(h.benda) && h.benda.every(bendaSah);
 const jurnalSah = (j: any) => j && teks(j.id) && ID.test(j.id) && teks(j.nama) && /^#[0-9a-f]{6}$/i.test(j.warna) && teks(j.stiker) && angka(j.dibuat);
 
