@@ -89,7 +89,7 @@ function GambarBenda({ b, foto, id }: { b: Benda; foto?: Prop['foto']; id: strin
 export const nilaiCentang = (v = '') => ({ sudah: v.startsWith('1|'), isi: v.replace(/^[01]\|/, '') });
 const hariBulan = (iso: string) => { const [y, m] = iso.split('-').map(Number); return new Date(y || 2026, m || 1, 0).getDate(); };
 
-function GambarKotak({ k, h, tema, foto, mode, id }: { k: Kotak; h: Halaman; tema: TemaTemplate; foto?: Prop['foto']; mode: Mode; id: string }) {
+function GambarKotak({ k, h, tema, foto, mode }: { k: Kotak; h: Halaman; tema: TemaTemplate; foto?: Prop['foto']; mode: Mode }) {
   const contoh = mode === 'contoh', kosong = (kunci: string): string => (contoh ? t(`contoh.${kunci}` as Kunci) : '');
   const nilai = h.bidang[k.id] ?? '', u = k.ukuran ?? 20;
   const petunjuk = (kunci: Kunci) => mode === 'sunting' && <><rect x={k.x} y={k.y} width={k.w} height={k.h} rx={8} fill="rgba(255,255,255,.35)" stroke={TINTA} strokeOpacity={0.35} strokeDasharray="5 5" /><TeksSvg teks={t(kunci)} x={k.x + 8} y={k.y + 4} w={k.w - 16} h={k.h - 8} huruf="tangan" ukuran={Math.min(u, 19)} warna={TINTA} pudar tegakTengah={k.h < 70} /></>;
@@ -159,7 +159,7 @@ export function HalamanSvg({ halaman: h, foto, mode = 'lihat', kunci, sembunyi }
         {s.kepala > 0 && (s.kepala >= 440 ? [tema.alas, `url(#${id}p)`].map((f) => <rect key={f} width={320} height={440} fill={f} />)
           : [tema.alas, `url(#${id}p)`].map((f) => <polygon key={f} points={`0,0 320,0 ${poli(SOBEK_BAWAH, 0, 0, 320, s.kepala)}`} fill={f} />))}
         {s.panel && <polygon points={poli([[0, .05], [.12, 0], [.28, .06], [.46, .01], [.66, .06], [.84, .01], [1, .06], [.99, .96], [.8, 1], [.58, .95], [.36, 1], [.16, .95], [0, .99]], 24, s.panel[0], 272, s.panel[1])} fill="#ffffff" />}
-        {s.kotak.map((k) => <GambarKotak key={k.id} k={k} h={h} tema={tema} foto={foto} mode={mode} id={id} />)}
+        {s.kotak.map((k) => <GambarKotak key={k.id} k={k} h={h} tema={tema} foto={foto} mode={mode} />)}
         {!h.polos && s.washi.map(([x, y, w, r], i) => <g key={i} transform={`translate(${x + w / 2} ${y + 12}) rotate(${r})`} pointerEvents="none"><Washi pola={tema.washi} w={w} id={`${id}t${i}`} /></g>)}
         {!h.polos && s.stiker.map(([ke, x, y, w, r]) => <g key={ke} transform={`rotate(${r} ${x + w / 2} ${y + w / 2})`} pointerEvents="none"><Isi svg={stikerSvg(tema.stiker[ke])} w={w} asal={100} x={x} y={y} /></g>)}
         {h.benda.filter((b) => b.id !== sembunyi).map((b) => <g key={b.id} data-benda={b.id} transform={`translate(${b.x} ${b.y}) rotate(${b.putar})`}><rect x={-Math.max(b.lebar, 28) / 2} y={-Math.max(tinggiBenda(b), 28) / 2} width={Math.max(b.lebar, 28)} height={Math.max(tinggiBenda(b), 28)} fill="transparent" /><GambarBenda b={b} foto={foto} id={id} /></g>)}

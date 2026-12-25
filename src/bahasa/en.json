@@ -279,5 +279,15 @@
   "sampah.selamanyaTanya": "Delete \"{judul}\" forever? This cannot be undone.",
   "galat.gudang": "This browser does not allow storage. Use a normal window, not a private one.",
   "galat.umum": "Something went wrong. Reload the app. Your work is still saved.",
-  "galat.muatUlang": "Reload"
+  "galat.muatUlang": "Reload",
+  "alat.info": "Info",
+  "editor.ubahTulisan": "Edit text",
+  "editor.gantiFoto": "Replace photo",
+  "editor.suasanaHari": "Day {n}",
+  "editor.centangIsi": "Task",
+  "editor.sudah": "Done",
+  "editor.ukuranHuruf": "Text size",
+  "editor.pilihBenda": "Select {nama}",
+  "maskot.pilih": "Make this my companion",
+  "maskot.nama": "Give a nickname"
 }

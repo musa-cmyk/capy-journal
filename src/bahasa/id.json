@@ -279,5 +279,15 @@
   "sampah.selamanyaTanya": "Hapus \"{judul}\" selamanya? Ini tidak bisa dibatalkan.",
   "galat.gudang": "Browser ini tidak mengizinkan penyimpanan. Buka lewat jendela biasa, bukan mode samaran.",
   "galat.umum": "Ada yang tidak beres. Muat ulang aplikasinya. Karyamu tetap tersimpan.",
-  "galat.muatUlang": "Muat ulang"
+  "galat.muatUlang": "Muat ulang",
+  "alat.info": "Info",
+  "editor.ubahTulisan": "Ubah tulisan",
+  "editor.gantiFoto": "Ganti foto",
+  "editor.suasanaHari": "Tanggal {n}",
+  "editor.centangIsi": "Kegiatan",
+  "editor.sudah": "Sudah selesai",
+  "editor.ukuranHuruf": "Ukuran huruf",
+  "editor.pilihBenda": "Pilih {nama}",
+  "maskot.pilih": "Jadikan teman di beranda",
+  "maskot.nama": "Beri nama panggilan"
 }
