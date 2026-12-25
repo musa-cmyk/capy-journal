@@ -13,8 +13,8 @@ import { TEMA } from '../src/tema/template';
 test('semua template dan tema tergambar dalam dua bahasa', () => {
   for (const b of ['id', 'en'] as const) {
     aturBahasa(b);
-    for (const s of Object.keys(SUSUNAN) as NamaSusunan[]) for (const tema of Object.keys(TEMA)) {
-      const m = renderToStaticMarkup(<HalamanSvg halaman={halamanBaru({ jurnalId: 'x', susunan: s, tema })} mode="contoh" />);
+    for (const s of Object.keys(SUSUNAN) as NamaSusunan[]) for (const tema of Object.keys(TEMA)) for (const arah of ['tegak', 'mendatar'] as const) {
+      const m = renderToStaticMarkup(<HalamanSvg halaman={halamanBaru({ jurnalId: 'x', susunan: s, tema, arah })} mode="contoh" />);
       expect(m, `${s} ${tema}`).not.toMatch(/contoh\.|susunan\.|hari\.|undefined|NaN/);
     }
   }

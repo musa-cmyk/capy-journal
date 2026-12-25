@@ -510,5 +510,7 @@
   "bagikan.tombol": "Share with friends",
   "bagikan.isi": "Decorate your journal with stickers, photos and washi tape in Capy Journal. Free, with no ads.",
   "bagikan.disalin": "Link copied.",
-  "bagikan.gagal": "The link: {url}"
+  "bagikan.gagal": "The link: {url}",
+  "buku.arah": "Book orientation",
+  "buku.datarStaples": "A stapled landscape book needs paper {n} mm wide. Spiral or glue is easier to print on regular paper."
 }

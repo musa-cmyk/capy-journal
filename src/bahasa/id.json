@@ -510,5 +510,7 @@
   "bagikan.tombol": "Bagikan ke teman",
   "bagikan.isi": "Hias jurnalmu dengan stiker, foto, dan pita di Capy Journal. Gratis dan tanpa iklan.",
   "bagikan.disalin": "Tautan sudah disalin.",
-  "bagikan.gagal": "Tautannya: {url}"
+  "bagikan.gagal": "Tautannya: {url}",
+  "buku.arah": "Arah buku",
+  "buku.datarStaples": "Buku mendatar yang distaples perlu kertas selebar {n} mm. Spiral atau lem lebih mudah dicetak di kertas biasa."
 }

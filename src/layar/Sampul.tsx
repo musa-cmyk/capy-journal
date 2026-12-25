@@ -2,19 +2,19 @@ import { useMemo, useState } from 'react';
 import { boleh } from '../akun/akun';
 import { bahasaKini, t, tanggalPanjang, type Kunci } from '../bahasa';
 import { idBaru, jadiSampul, sampulBaru } from '../model/baku';
-import { SAMPUL, type Halaman } from '../model/tipe';
+import { SAMPUL, type Arah, type Halaman } from '../model/tipe';
 import { buang, daftarHalaman, daftarJurnal, daftarSampul, simpanHalaman, simpanJurnal } from '../simpan/gudang';
 import { aturSetelan, useSetelan } from '../simpan/setelan';
 import { bunyi } from '../suara';
 import { Ikon } from '../ui/Ikon';
-import { kabari, Kepala, Lembar, pergi, Tanya, useMuat } from '../ui/dasar';
+import { kabari, Kepala, Lembar, pergi, Pilihan, Tanya, useMuat } from '../ui/dasar';
 import { KartuHalaman } from '../ui/halaman';
 import { PilihTema } from './Template';
 
 export function LayarSampul({ buka }: { buka: string }) {
-  const s = useSetelan(), [tema, aturTema] = useState('piknik'), [dari, aturDari] = useState(false), [hapus, aturHapus] = useState(false);
+  const s = useSetelan(), [tema, aturTema] = useState('piknik'), [arah, aturArah] = useState<Arah>('tegak'), [dari, aturDari] = useState(false), [hapus, aturHapus] = useState(false);
   const [d, segarkan] = useMuat(async () => ({ sampul: await daftarSampul(), jurnal: await daftarJurnal(), halaman: await daftarHalaman() }), []);
-  const contoh = useMemo(() => SAMPUL.map((x) => { const h = sampulBaru({ susunan: x, tema, maskot: s.maskot }); return { ...h, id: `c${x}`, benda: h.benda.map((b) => ({ ...b, id: 'm' })) }; }), [tema, s.maskot, bahasaKini()]);
+  const contoh = useMemo(() => SAMPUL.map((x) => { const h = sampulBaru({ susunan: x, tema, maskot: s.maskot, arah }); return { ...h, id: `c${x}`, benda: h.benda.map((b) => ({ ...b, id: 'm' })) }; }), [tema, arah, s.maskot, bahasaKini()]);
   if (!d) return <main className="layar" />;
   const kini = d.sampul.find((x) => x.id === buka), dipakai = (id: string) => d.jurnal.filter((j) => j.sampulId === id).length + d.halaman.filter((h) => h.sampulId === id).length + [s.buku.depan, s.buku.belakang].filter((x) => x === id).length;
   const simpan = async (h: Halaman) => { if (!boleh()) return; try { await simpanHalaman(h, 0); bunyi('simpan'); pergi(`/halaman/${h.id}`); } catch { kabari(t('editor.gagal')); } };
@@ -27,8 +27,9 @@ export function LayarSampul({ buka }: { buka: string }) {
       {!!d.sampul.length && <section className="kartu susun"><h2>{t('sampul.milikmu')}</h2><div className="kisi-halaman kisi-sampul">{d.sampul.map((h) => { const n = dipakai(h.id); return <a key={h.id} href={`#/sampul/${h.id}`} className="kartu-halaman"><KartuHalaman halaman={h} /><strong>{h.judul || t('tanpaJudul')}</strong><span>{n ? t('sampul.dipakai', { n }) : t('sampul.belumDipakai')}</span></a>; })}</div></section>}
       <h2 className="di-latar">{t('sampul.buat')}</h2>
       <PilihTema nilai={tema} ubah={(n) => { bunyi('pilih'); aturTema(n); }} />
+      <Pilihan label={t('cetak.arah')} nilai={arah} ubah={(x) => { bunyi('pilih'); aturArah(x); }} daftar={[['tegak', t('cetak.tegak')], ['mendatar', t('cetak.mendatar')]]} />
       <div className="kisi-halaman">
-        {contoh.map((h) => <button type="button" key={h.id} className="kartu-halaman" onClick={() => void simpan({ ...h, id: idBaru(), benda: h.benda.map((b) => ({ ...b, id: idBaru() })), dibuat: Date.now() })}><KartuHalaman halaman={h} mode="contoh" kunci={`${h.id}${tema}`} /><strong>{t(`susunan.${h.susunan}` as Kunci)}</strong></button>)}
+        {contoh.map((h) => <button type="button" key={h.id} className="kartu-halaman" onClick={() => void simpan({ ...h, id: idBaru(), benda: h.benda.map((b) => ({ ...b, id: idBaru() })), dibuat: Date.now() })}><KartuHalaman halaman={h} mode="contoh" kunci={`${h.id}${tema}${arah}`} /><strong>{t(`susunan.${h.susunan}` as Kunci)}</strong></button>)}
         {!!d.halaman.length && <button type="button" className="halaman-baru" onClick={() => boleh() && aturDari(true)}><Ikon n="gandakan" u={34} />{t('sampul.dariHalaman')}</button>}
       </div>
       {dari && <Lembar judul={t('sampul.dariHalaman')} tutup={() => aturDari(false)}><p className="kecil">{t('sampul.dariInfo')}</p><div className="kisi-pilih">{d.halaman.map((h) => <button type="button" key={h.id} aria-label={h.judul || t('tanpaJudul')} onClick={() => void simpan(jadiSampul(h))}><KartuHalaman halaman={h} kunci={`d${h.id}`} /></button>)}</div></Lembar>}

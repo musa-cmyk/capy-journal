@@ -1,11 +1,11 @@
-import type { NamaSusunan } from '../model/tipe';
+import type { Halaman, NamaSusunan } from '../model/tipe';
 
 export type Kotak = {
   id: string; jenis: 'judul' | 'teks' | 'nota' | 'foto' | 'centang' | 'suasana' | 'hari';
   x: number; y: number; w: number; h: number; ukuran?: number; putar?: number; alas?: boolean; tengah?: boolean; garis?: boolean; label?: string;
 };
 export type Susunan = {
-  jenis: 'harian' | 'liburan' | 'bacaan' | 'umum' | 'sampul'; kepala: number; panel?: [number, number]; kotak: Kotak[];
+  jenis: 'harian' | 'liburan' | 'bacaan' | 'umum' | 'sampul'; kepala: number; panel?: [y: number, h: number, x?: number, w?: number]; kotak: Kotak[];
   washi: [x: number, y: number, w: number, putar: number][]; stiker: [ke: 0 | 1 | 2, x: number, y: number, w: number, putar: number][];
 };
 const judul: Kotak = { id: 'judul', jenis: 'judul', x: 22, y: 22, w: 276, h: 56, ukuran: 31, alas: true };
@@ -56,3 +56,31 @@ export const SUSUNAN: Record<NamaSusunan, Susunan> = {
   bukuBulan: { jenis: 'sampul', kepala: 0, washi: [[108, 142, 104, -3]], stiker: [[0, 214, 84, 66, 10], [2, 44, 290, 54, -8]], kotak: [{ ...judul, x: 28, y: 170, w: 264, h: 78, ukuran: 50, alas: false, tengah: true }, { id: 'sub', jenis: 'teks', x: 40, y: 250, w: 240, h: 40, ukuran: 21, tengah: true }] },
 };
 export const URUTAN_SUSUNAN: NamaSusunan[] = ['kolase', 'harian', 'kartupos', 'suasana', 'bacaan', 'syukur', 'resep', 'pekan'];
+
+type Datar = Pick<Susunan, 'washi' | 'stiker'> & { kepala: number; panel?: Susunan['panel']; kotak: Record<string, [x: number, y: number, w: number, h: number, ukuran?: number]> };
+/** Letak untuk kertas mendatar 440 x 320. Kotak, pita, dan stikernya sama dengan versi tegak supaya arahnya bisa diganti kapan saja. */
+const DATAR: Record<NamaSusunan, Datar> = {
+  kosong: { kepala: 0, kotak: {}, washi: [], stiker: [] },
+  kolase: { kepala: 102, washi: [[302, 14, 80, -8]], stiker: [[0, 214, 56, 60, 8], [1, 240, 184, 50, -12], [2, 252, 258, 44, 0]], kotak: { judul: [18, 16, 232, 56], foto1: [264, 26, 156, 184], teks1: [24, 116, 212, 90], teks2: [24, 214, 212, 90], nota1: [306, 220, 108, 84] } },
+  harian: { kepala: 92, washi: [[274, 94, 80, -3]], stiker: [[0, 318, 20, 74, 6], [2, 82, 224, 62, 0]], kotak: { judul: [18, 16, 276, 52], centang1: [24, 108, 180, 28], centang2: [24, 142, 180, 28], centang3: [24, 176, 180, 28], teks1: [216, 106, 204, 194] } },
+  pekan: { kepala: 88, washi: [], stiker: [[0, 350, 14, 60, 8]], kotak: { judul: [18, 14, 306, 50], ...Object.fromEntries(HARI.map((h, i) => [h, [16 + (i % 4) * 103, 98 + (i >> 2) * 108, 99, 102, 16]])) as Datar['kotak'] } },
+  kartupos: { kepala: 440, panel: [38, 244, 226, 196], washi: [[78, 20, 84, -4]], stiker: [[0, 360, 14, 66, 12], [1, 190, 212, 62, -10], [2, 366, 250, 52, 0]], kotak: { foto1: [26, 34, 190, 230], judul: [238, 62, 172, 54, 27], teks1: [242, 120, 164, 136] } },
+  suasana: { kepala: 88, washi: [], stiker: [[0, 328, 16, 62, 8], [2, 324, 240, 62, 0]], kotak: { judul: [18, 14, 290, 50], suasana: [22, 102, 250, 180], teks1: [290, 106, 130, 126] } },
+  syukur: { kepala: 90, washi: [[34, 94, 70, -5]], stiker: [[0, 340, 16, 62, 8], [1, 10, 262, 48, -10], [2, 380, 258, 50, 6]], kotak: { judul: [18, 14, 304, 50], nota1: [20, 108, 126, 170], nota2: [157, 108, 126, 170], nota3: [294, 108, 126, 170] } },
+  bacaan: { kepala: 88, washi: [[70, 74, 70, -5]], stiker: [[0, 350, 14, 62, 8], [1, 146, 236, 52, 10]], kotak: { judul: [18, 14, 306, 50], foto1: [28, 88, 148, 176], teks1: [202, 104, 214, 60], teks2: [202, 172, 214, 124] } },
+  resep: { kepala: 88, washi: [[318, 74, 74, 6]], stiker: [[0, 244, 58, 52, -10], [2, 336, 254, 48, 6]], kotak: { judul: [18, 14, 250, 50], nota1: [22, 108, 124, 184], foto1: [286, 84, 134, 158], teks1: [160, 112, 116, 184] } },
+  sampulMaskot: { kepala: 440, washi: [], stiker: [[0, 28, 240, 62, -12], [1, 182, 232, 58, 12], [2, 22, 14, 48, 8]], kotak: { judul: [22, 66, 216, 104], nama: [56, 186, 148, 34] } },
+  sampulLabel: { kepala: 440, washi: [[168, 80, 104, -3]], stiker: [[0, 320, 26, 92, 12], [1, 32, 206, 80, -12], [2, 332, 212, 74, 8]], kotak: { judul: [74, 92, 292, 96], sub: [134, 194, 172, 34], nama: [146, 264, 148, 34] } },
+  sampulFoto: { kepala: 440, washi: [[78, 22, 104, 4]], stiker: [[0, 346, 232, 66, 10], [1, 200, 226, 60, -12]], kotak: { foto1: [28, 34, 204, 238], judul: [240, 78, 180, 92, 36], nama: [256, 186, 148, 34] } },
+  sampulBingkai: { kepala: 440, panel: [42, 238, 40, 360], washi: [], stiker: [[0, 176, 8, 88, 0], [1, 28, 230, 64, -10], [2, 350, 230, 62, 10]], kotak: { judul: [70, 100, 300, 72], sub: [90, 174, 260, 36], nama: [130, 222, 180, 30] } },
+  sampulPita: { kepala: 440, washi: [[-12, 92, 464, 0], [-12, 210, 464, 0]], stiker: [[0, 176, 4, 88, 0], [1, 60, 240, 60, -10], [2, 322, 240, 60, 10]], kotak: { judul: [48, 120, 344, 86], nama: [146, 256, 148, 34] } },
+  sampulPolos: { kepala: 440, kotak: {}, washi: [], stiker: [] },
+  bukuJudul: { kepala: 0, washi: [[168, 54, 104, -3]], stiker: [[0, 192, 202, 56, 0]], kotak: { judul: [50, 82, 340, 78], sub: [90, 162, 260, 34], nama: [110, 266, 220, 32] } },
+  bukuBulan: { kepala: 0, washi: [[168, 88, 104, -3]], stiker: [[0, 328, 48, 62, 10], [2, 62, 226, 52, -8]], kotak: { judul: [50, 114, 340, 74], sub: [90, 190, 260, 34] } },
+};
+export const SUSUNAN_DATAR = Object.fromEntries(Object.entries(DATAR).map(([n, d]) => {
+  const s = SUSUNAN[n as NamaSusunan];
+  return [n, { ...s, ...d, kotak: s.kotak.map((k) => { const [x, y, w, h, ukuran] = d.kotak[k.id]!; return { ...k, x, y, w, h, ukuran: ukuran ?? k.ukuran }; }) }];
+})) as Record<NamaSusunan, Susunan>;
+/** Susunan yang sesuai dengan arah kertas halaman ini. */
+export const susunanDari = (h: Pick<Halaman, 'susunan' | 'arah'>): Susunan => { const d = h.arah ? SUSUNAN_DATAR : SUSUNAN; return d[h.susunan] ?? d.kosong; };

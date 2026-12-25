@@ -1,7 +1,7 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { t } from '../bahasa';
 import { letakIsi, letakSampul, warnaSampul, type Ukuran } from '../cetak/buku';
-import type { Halaman } from '../model/tipe';
+import { rasioDari, type Halaman } from '../model/tipe';
 import { setelan } from '../simpan/setelan';
 import { bunyi } from '../suara';
 import { TombolIkon } from './dasar';
@@ -26,7 +26,7 @@ export function BukuBolak({ depan, isi, belakang, u }: { depan: Halaman; isi: (H
     sibuk.current = true; aturKe(kini); aturBalik(arah);
   };
   const selesai = () => { if (!balik) return; sibuk.current = false; aturKe(kini + balik); aturBalik(0); };
-  const muka = (m: Muka, sisi: 'kiri' | 'kanan', kunci: string): ReactNode => m && <div className="muka" style={m.jenis === 'dalam' ? { background: dalam } : m.jenis === 'sampul' ? { background: warnaSampul(m.h) } : undefined}>{m.jenis === 'sampul' ? <div style={persen(letakSampul(u.lebar, u.tinggi), u)}><KartuHalaman halaman={m.h} kunci={kunci} /></div> : m.jenis === 'isi' && m.h && <div style={persen(letakIsi(u, sisi), u)}><KartuHalaman halaman={m.h} kunci={kunci} /></div>}</div>;
+  const muka = (m: Muka, sisi: 'kiri' | 'kanan', kunci: string): ReactNode => m && <div className="muka" style={m.jenis === 'dalam' ? { background: dalam } : m.jenis === 'sampul' ? { background: warnaSampul(m.h) } : undefined}>{m.jenis === 'sampul' ? <div style={persen(letakSampul(u.lebar, u.tinggi, rasioDari(m.h)), u)}><KartuHalaman halaman={m.h} kunci={kunci} /></div> : m.jenis === 'isi' && m.h && <div style={persen(letakIsi(u, sisi, rasioDari(m.h)), u)}><KartuHalaman halaman={m.h} kunci={kunci} /></div>}</div>;
   // Saat membalik, dua sisi yang diam di bawahnya sudah menampilkan bentangan yang akan terlihat.
   const kiri = semua[balik === -1 ? nanti : kini]![0], kanan = semua[balik === 1 ? nanti : kini]![1], daun = balik ? [semua[balik === 1 ? kini : nanti]![1], semua[balik === 1 ? nanti : kini]![0]] as const : null;
   const tujuan = semua[nanti]!, geserBuku = tujuan[0] ? (tujuan[1] ? 0 : 25) : -25;

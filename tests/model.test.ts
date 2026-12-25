@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { benda, halamanBaru } from '../src/model/baku';
 import { buatRiwayat, terapkan } from '../src/model/operasi';
 import { gantiTema, TEMA } from '../src/tema/template';
-import { SUSUNAN } from '../src/tema/susunan';
+import { SUSUNAN, SUSUNAN_DATAR } from '../src/tema/susunan';
 
 const dasar = () => {
   let h = halamanBaru({ jurnalId: 'j', susunan: 'kolase', tema: 'piknik' });
@@ -45,9 +45,15 @@ test('ganti tema 10 kali tidak mengubah isi', () => {
   expect({ b: x.bidang, n: x.benda, j: x.judul, t: x.tanggal }).toEqual({ b: h.bidang, n: h.benda, j: h.judul, t: h.tanggal });
 });
 test('semua bidang susunan berada di dalam kertas', () => {
-  for (const [nama, s] of Object.entries(SUSUNAN)) for (const k of s.kotak) {
+  for (const [d, W, H] of [[SUSUNAN, 320, 440], [SUSUNAN_DATAR, 440, 320]] as const) for (const [nama, s] of Object.entries(d)) for (const k of s.kotak) {
     expect(k.x, nama + k.id).toBeGreaterThanOrEqual(0);
-    expect(k.x + k.w, nama + k.id).toBeLessThanOrEqual(320);
-    expect(k.y + k.h, nama + k.id).toBeLessThanOrEqual(440);
+    expect(k.x + k.w, nama + k.id).toBeLessThanOrEqual(W);
+    expect(k.y + k.h, nama + k.id).toBeLessThanOrEqual(H);
   }
+});
+test('versi mendatar punya bagian yang sama, dan ganti arah bolak-balik tidak mengubah isi', () => {
+  for (const [n, s] of Object.entries(SUSUNAN)) { const d = SUSUNAN_DATAR[n as keyof typeof SUSUNAN]; expect(d.kotak.map((k) => k.id + k.jenis), n).toEqual(s.kotak.map((k) => k.id + k.jenis)); expect([d.washi.length, d.stiker.length], n).toEqual([s.washi.length, s.stiker.length]); }
+  const h = { ...halamanBaru({ jurnalId: 'j', susunan: 'kolase', tema: 'piknik' }), judul: 'A', bidang: { teks1: 'isi' }, benda: [{ ...benda.stiker('pita'), x: 300, y: 400 }] }, d = terapkan(h, { aksi: 'arah', ke: 'mendatar' });
+  expect(d.arah).toBe('mendatar'); expect(d.bidang).toBe(h.bidang); expect(d.benda[0]!.x).toBeCloseTo(412.5); expect(d.benda[0]!.y).toBeCloseTo(290.91); expect(terapkan(d, { aksi: 'pindah', id: d.benda[0]!.id, x: 999, y: 999 }).benda[0]).toMatchObject({ x: 440, y: 320 });
+  const b = terapkan(d, { aksi: 'arah', ke: 'tegak' }); expect(b.arah).toBeUndefined(); expect(b.benda[0]!.x).toBeCloseTo(300); expect(b.benda[0]!.y).toBeCloseTo(400); expect(terapkan(h, { aksi: 'arah', ke: 'tegak' })).toBe(h);
 });

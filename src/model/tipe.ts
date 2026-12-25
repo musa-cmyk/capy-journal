@@ -30,7 +30,7 @@ export type IsiBenda =
   | { jenis: 'washi'; pola: number }
   | { jenis: 'teks'; isi: string; huruf: HurufTeks; ukuran: number; warna: string; nota?: Nota }
   | { jenis: 'coretan'; titik: number[]; warna: string; tebal: number; asli: [number, number] };
-/** x dan y adalah titik tengah benda, dalam satuan kertas 320 x 440. */
+/** x dan y adalah titik tengah benda, dalam satuan kertas 320 x 440 atau 440 x 320. */
 export type Benda = Dasar & IsiBenda;
 
 export type Halaman = {
@@ -40,6 +40,8 @@ export type Halaman = {
   tanpa?: string[];
   /** Huruf tiap kotak template. Jika tidak ada, memakai tulisan tangan. */
   hurufKotak?: Record<string, HurufTeks>;
+  /** Tidak ada berarti tegak 320 x 440. Mendatar berukuran 440 x 320. */
+  arah?: 'mendatar';
   /** Sampul dihias seperti halaman, tetapi tidak ikut di daftar halaman jurnal. */
   jenis?: 'sampul';
   alas?: AlasSampul;
@@ -51,3 +53,7 @@ export type Jurnal = { id: string; nama: string; warna: string; stiker: string; 
 export type Foto = { id: string; blob: Blob; lebar: number; tinggi: number; dibuat: number };
 export const LEBAR = 320;
 export const TINGGI = 440;
+export type Arah = 'tegak' | 'mendatar';
+export const arahDari = (h: Pick<Halaman, 'arah'>): Arah => h.arah ?? 'tegak';
+export const kertasDari = (h: Pick<Halaman, 'arah'>) => (h.arah ? { w: TINGGI, h: LEBAR } : { w: LEBAR, h: TINGGI });
+export const rasioDari = (h: Pick<Halaman, 'arah'>) => { const k = kertasDari(h); return k.w / k.h; };

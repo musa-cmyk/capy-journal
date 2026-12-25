@@ -10,12 +10,12 @@ import { KELUARGA } from '../gambar/ukur';
 import { STIKER } from '../gambar/stiker';
 import { benda as buat, idBaru } from '../model/baku';
 import { buatRiwayat, terapkan, type Aksi, type Riwayat } from '../model/operasi';
-import { BINGKAI, HEWAN, KERTAS_HALAMAN, LATAR, NOTA, POLA_SAMPUL, TEPI, type AlasSampul, type Benda, type Halaman, type HurufTeks } from '../model/tipe';
+import { arahDari, BINGKAI, HEWAN, kertasDari, KERTAS_HALAMAN, LATAR, NOTA, POLA_SAMPUL, TEPI, type AlasSampul, type Benda, type Halaman, type HurufTeks } from '../model/tipe';
 import { ambilHalaman, buang, simpanFoto } from '../simpan/gudang';
 import { Penyimpan, type StatusSimpan } from '../simpan/penyimpan';
 import { aturSetelan, useSetelan } from '../simpan/setelan';
 import { bunyi } from '../suara';
-import { SUSUNAN, type Kotak } from '../tema/susunan';
+import { susunanDari, type Kotak } from '../tema/susunan';
 import { gantiTema, temaDari, WASHI } from '../tema/template';
 import { Ikon, type NamaIkon } from '../ui/Ikon';
 import { kabari, Kepala, Lembar, Maskot, pergi, Pilihan, Saklar, Stiker, Tanya, TombolIkon } from '../ui/dasar';
@@ -63,7 +63,7 @@ function Meja({ awal }: { awal: Halaman }) {
   const [goresan, aturGoresan] = useState<number[]>([]), [warna, aturWarna] = useState('#d9274b'), [tebal, aturTebal] = useState(5);
   riwayat.current ??= buatRiwayat(awal);
   const kini = useRef(h), kertas = useRef<HTMLDivElement>(null), gerak = useRef<Gerak | null>(null), jari = useRef(new Map<number, { x: number; y: number }>()), gores = useRef<number[]>([]), berkas = useRef<HTMLInputElement>(null), tujuan = useRef('');
-  const foto = useFoto([h]), b = h.benda.find((x) => x.id === pilih), susunan = SUSUNAN[h.susunan] ?? SUSUNAN.kosong, kotakAda = susunan.kotak.filter((k) => !h.tanpa?.includes(`k:${k.id}`)), menghapus = alat === 'hapus' && !b, mengusap = alat === 'penghapus' && !(b && rinci);
+  const foto = useFoto([h]), b = h.benda.find((x) => x.id === pilih), susunan = susunanDari(h), { w: W, h: H } = kertasDari(h), kotakAda = susunan.kotak.filter((k) => !h.tanpa?.includes(`k:${k.id}`)), menghapus = alat === 'hapus' && !b, mengusap = alat === 'penghapus' && !(b && rinci);
   const penyimpan = useMemo(() => new Penyimpan(awal.diubah, aturStatus, (x) => { tampil({ ...kini.current, id: x.id, judul: x.judul }); riwayat.current.catat(kini.current); kabari(t('editor.bentrok'), 9000); }), []);
   useEffect(() => {
     const kirim = () => void penyimpan.sekarang(), sembunyi = () => { if (document.hidden) kirim(); };
@@ -78,11 +78,11 @@ function Meja({ awal }: { awal: Halaman }) {
   const tetapkan = () => { if (kini.current !== riwayat.current.kini) { riwayat.current.catat(kini.current); penyimpan.jadwalkan(kini.current); } };
   const lakukan = (...a: Aksi[]) => { tampil(a.reduce(terapkan, kini.current)); tetapkan(); };
   const mundur = (arah: 'batal' | 'ulang') => { tetapkan(); tampil(riwayat.current[arah]()); aturTanda([]); penyimpan.jadwalkan(kini.current); bunyi('batal'); };
-  const tambah = (x: Benda) => { const n = kini.current.benda.length % 5; lakukan({ aksi: 'tambah', benda: { ...x, x: x.x + (n - 2) * 16, y: x.y + (n - 2) * 14 } }); aturPilih(x.id); aturRinci(false); bunyi('tempel'); };
+  const tambah = (x: Benda) => { const n = kini.current.benda.length % 5; lakukan({ aksi: 'tambah', benda: { ...x, x: W / 2 + (n - 2) * 16, y: H / 2 + (n - 2) * 14 } }); aturPilih(x.id); aturRinci(false); bunyi('tempel'); };
   const hapus = (id: string) => { lakukan({ aksi: 'hapus', id }); aturPilih(''); bunyi('batal'); };
   const tandai = (x: string) => { aturTanda((a) => (a.includes(x) ? a.filter((y) => y !== x) : [...a, x])); bunyi('pilih'); };
   const hapusBagian = () => { const n = tanda.length; lakukan({ aksi: 'buangBagian', bagian: tanda }); aturTanda([]); bunyi('batal'); kabari(t('hapus.sudah', { n })); };
-  const gandakan = (x: Benda) => { const baru = { ...x, id: idBaru(), x: Math.min(300, x.x + 18), y: Math.min(420, x.y + 18) }; lakukan({ aksi: 'tambah', benda: baru }); aturPilih(baru.id); bunyi('tempel'); };
+  const gandakan = (x: Benda) => { const baru = { ...x, id: idBaru(), x: Math.min(W - 20, x.x + 18), y: Math.min(H - 20, x.y + 18) }; lakukan({ aksi: 'tambah', benda: baru }); aturPilih(baru.id); bunyi('tempel'); };
   const pilihFoto = (ke: string) => { tujuan.current = ke; berkas.current!.click(); };
   const terimaFoto = async (f: File) => {
     let siap;
@@ -96,7 +96,7 @@ function Meja({ awal }: { awal: Halaman }) {
   };
   const tutup = async () => { tetapkan(); await penyimpan.sekarang(); bunyi('simpan'); pulang(); };
 
-  const titik = (e: { clientX: number; clientY: number }) => { const r = kertas.current!.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * 320, y: ((e.clientY - r.top) / r.height) * 440 }; };
+  const titik = (e: { clientX: number; clientY: number }) => { const r = kertas.current!.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
   const ukur = (p: { x: number; y: number }, q: { x: number; y: number }) => ({ jarak: Math.max(4, Math.hypot(p.x - q.x, p.y - q.y)), sudut: (Math.atan2(p.y - q.y, p.x - q.x) * 180) / Math.PI });
   const usapKe = (dasar: Halaman) => tampil(terapkan(dasar, { aksi: 'usap', titik: gores.current, r: ukuranHapus / 2, coretanSaja, tinggi: tinggiBenda }));
   const turun = (e: Tunjuk<HTMLDivElement>) => {
@@ -200,7 +200,7 @@ function Meja({ awal }: { awal: Halaman }) {
     aturBacaan(null);
     if (!g.length || !isi) return;
     const x0 = Math.min(...g.map((x) => x.x0)), x1 = Math.max(...g.map((x) => x.x1)), y0 = Math.min(...g.map((x) => x.y0)), y1 = Math.max(...g.map((x) => x.y1)), baris = isi.split('\n').length, ukuran = Math.round(Math.min(60, Math.max(14, ((y1 - y0) / baris) * 0.9)));
-    const teks = { ...buat.teks(isi), x: (x0 + x1) / 2, y: (y0 + y1) / 2, lebar: Math.min(310, Math.max(60, (x1 - x0) * 1.15 + 14)), huruf: b2.huruf, ukuran, warna: g[0]!.warna } as Benda;
+    const teks = { ...buat.teks(isi), x: (x0 + x1) / 2, y: (y0 + y1) / 2, lebar: Math.min(W - 10, Math.max(60, (x1 - x0) * 1.15 + 14)), huruf: b2.huruf, ukuran, warna: g[0]!.warna } as Benda;
     coretBaru.current = [];
     lakukan({ aksi: 'buangBagian', bagian: b2.id.map((x) => `b:${x}`) }, { aksi: 'tambah', benda: teks }); aturPilih(teks.id); aturRinci(true); bunyi('simpan');
   };
@@ -234,7 +234,7 @@ function Meja({ awal }: { awal: Halaman }) {
     latar: () => <div className="susun"><div className="kisi-stiker kisi-kertas">{LATAR.map((l) => <button type="button" key={l} aria-pressed={h.latar === l} onClick={() => lakukan({ aksi: 'halaman', isi: { latar: l } })}><i className={`latar-${l}`} /><span>{t(`latar.${l}`)}</span></button>)}</div><Suasana /></div>,
     tema: () => <div className="susun"><PilihTema nilai={h.tema} ubah={(n) => { bunyi('pilih'); lakukan({ aksi: 'halaman', isi: { tema: gantiTema(h, n).tema } }); }} />{susunan.stiker.length > 0 && <Saklar label={t('editor.hiasan')} nilai={!h.polos} ubah={(v) => lakukan({ aksi: 'halaman', isi: { polos: !v } })} />}</div>,
     lapisan: () => lapisan,
-    info: () => <div className="susun"><div className="dua"><label>{t('editor.judulHalaman')}<input className="isian" maxLength={80} value={h.judul} onChange={(e) => coba({ aksi: 'halaman', isi: { judul: e.target.value } }, true)} onBlur={tetapkan} /></label>{!sampul && <label>{t('editor.tanggal')}<input className="isian" type="date" required value={h.tanggal} onChange={(e) => e.target.value && lakukan({ aksi: 'halaman', isi: { tanggal: e.target.value } })} /></label>}</div>{susunan.kotak.some((k) => k.id === 'judul') && <PilihHuruf nilai={h.hurufKotak?.judul ?? 'tangan'} ubah={(huruf) => lakukan({ aksi: 'hurufKotak', kunci: 'judul', huruf })} />}{sampul ? <button type="button" className="tombol" onClick={() => void tutup()}><Ikon n="sampul" />{t('sampul.pakai')}</button> : <div><span className="judul-kecil">{t('sampul.diHalaman')}</span><p className="kecil">{t('sampul.diHalamanInfo')}</p><PilihSampul nilai={h.sampulId ?? ''} ubah={(x) => { lakukan({ aksi: 'halaman', isi: { sampulId: x || undefined } }); bunyi('pilih'); }} /></div>}<div className="dua"><button type="button" className="tombol lembut" onClick={() => { tetapkan(); void penyimpan.sekarang().then(() => pergi(`/cetak/${kini.current.id}`)); }}><Ikon n="cetak" />{t('cetak.cetak')}</button><button type="button" className="tombol polos" onClick={() => aturTanya(true)}><Ikon n="hapus" />{t(sampul ? 'sampul.buang' : 'editor.buang')}</button></div></div>,
+    info: () => <div className="susun"><div className="dua"><label>{t('editor.judulHalaman')}<input className="isian" maxLength={80} value={h.judul} onChange={(e) => coba({ aksi: 'halaman', isi: { judul: e.target.value } }, true)} onBlur={tetapkan} /></label>{!sampul && <label>{t('editor.tanggal')}<input className="isian" type="date" required value={h.tanggal} onChange={(e) => e.target.value && lakukan({ aksi: 'halaman', isi: { tanggal: e.target.value } })} /></label>}</div>{susunan.kotak.some((k) => k.id === 'judul') && <PilihHuruf nilai={h.hurufKotak?.judul ?? 'tangan'} ubah={(huruf) => lakukan({ aksi: 'hurufKotak', kunci: 'judul', huruf })} />}<div><span className="judul-kecil">{t('cetak.arah')}</span><Pilihan label={t('cetak.arah')} nilai={arahDari(h)} ubah={(ke) => { bunyi('pilih'); lakukan({ aksi: 'arah', ke }); }} daftar={[['tegak', t('cetak.tegak')], ['mendatar', t('cetak.mendatar')]]} /></div>{sampul ? <button type="button" className="tombol" onClick={() => void tutup()}><Ikon n="sampul" />{t('sampul.pakai')}</button> : <div><span className="judul-kecil">{t('sampul.diHalaman')}</span><p className="kecil">{t('sampul.diHalamanInfo')}</p><PilihSampul nilai={h.sampulId ?? ''} ubah={(x) => { lakukan({ aksi: 'halaman', isi: { sampulId: x || undefined } }); bunyi('pilih'); }} /></div>}<div className="dua"><button type="button" className="tombol lembut" onClick={() => { tetapkan(); void penyimpan.sekarang().then(() => pergi(`/cetak/${kini.current.id}`)); }}><Ikon n="cetak" />{t('cetak.cetak')}</button><button type="button" className="tombol polos" onClick={() => aturTanya(true)}><Ikon n="hapus" />{t(sampul ? 'sampul.buang' : 'editor.buang')}</button></div></div>,
   };
   const ubahB = (isi: Record<string, unknown>) => b && lakukan({ aksi: 'ubah', id: b.id, isi });
   const panelBenda = b && (
@@ -275,17 +275,17 @@ function Meja({ awal }: { awal: Halaman }) {
         <button type="button" className="tombol" onClick={() => void tutup()}>{t('selesai')}</button>
       </header>
       {status === 'gagal' && <p className="gagal" role="alert">{t('editor.gagal')}</p>}
-      <div className="tempat-kertas"><div className="bingkai-kertas">
+      <div className="tempat-kertas"><div className="bingkai-kertas" style={{ '--rasio-kertas': W / H } as React.CSSProperties}>
         <div ref={kertas} className={`kertas sunting ${(alat === 'coret' && !b) || mengusap ? 'pena' : ''}`} role="group" aria-label={t('editor.kertas')} onPointerDown={turun} onPointerMove={jalan} onPointerUp={naik} onPointerCancel={naik} onPointerLeave={() => aturKursor(null)}>
           <HalamanSvg halaman={h} foto={foto} mode="sunting" kunci="editor" pilihHiasan={menghapus} />
-          <svg viewBox="0 0 320 440" className="atas-kertas" aria-hidden="true">
+          <svg viewBox={`0 0 ${W} ${H}`} className="atas-kertas" aria-hidden="true">
             {mengusap && kursor && <circle cx={kursor.x} cy={kursor.y} r={ukuranHapus / 2} fill="rgba(255,255,255,.35)" stroke="#3a1429" strokeWidth={1.2} />}
             {goresan.length > 1 && <polyline points={goresan.join(' ')} fill="none" stroke={warna} strokeWidth={tebal} strokeLinecap="round" strokeLinejoin="round" />}
             {menghapus && tanda.map((x) => { const l = letakBagian(h, x); return l && <g key={x} transform={`translate(${l.x} ${l.y}) rotate(${l.putar})`}><rect x={-l.w / 2} y={-l.h / 2} width={l.w} height={l.h} rx={5} fill="rgba(200,30,74,.24)" stroke="#ffffff" strokeWidth={5} /><rect x={-l.w / 2} y={-l.h / 2} width={l.w} height={l.h} rx={5} fill="none" stroke="#c81e4a" strokeWidth={2.6} /></g>; })}
             {b && <g transform={`translate(${b.x} ${b.y}) rotate(${b.putar})`}><rect x={-tw / 2} y={-th / 2} width={tw} height={th} rx={4} fill="none" stroke="#ffffff" strokeWidth={4} /><rect x={-tw / 2} y={-th / 2} width={tw} height={th} rx={4} fill="none" stroke="#c81e4a" strokeWidth={2} strokeDasharray="6 4" />
               <g data-gagang="" transform={`translate(${tw / 2} ${th / 2})`}><circle r={20} fill="transparent" /><circle r={11} fill="#c81e4a" stroke="#ffffff" strokeWidth={2.5} /><path d="M-4 -4L4 4M4 0V4H0M-4 0V-4H0" fill="none" stroke="#ffffff" strokeWidth={2} strokeLinecap="round" /></g></g>}
           </svg>
-          <div className="tombol-kotak">{!menghapus && kotakAda.map((k) => <button type="button" key={k.id} aria-label={namaKotak(k)} style={{ left: `${k.x / 3.2}%`, top: `${k.y / 4.4}%`, width: `${k.w / 3.2}%`, height: `${k.h / 4.4}%` }} onClick={() => bukaKotak(k)} />)}</div>
+          <div className="tombol-kotak">{!menghapus && kotakAda.map((k) => <button type="button" key={k.id} aria-label={namaKotak(k)} style={{ left: `${(k.x / W) * 100}%`, top: `${(k.y / H) * 100}%`, width: `${(k.w / W) * 100}%`, height: `${(k.h / H) * 100}%` }} onClick={() => bukaKotak(k)} />)}</div>
         </div></div>
         <span className="status" role="status">{status === 'tersimpan' ? t('editor.tersimpan') : status === 'menyimpan' ? t('editor.menyimpan') : ''}</span>
       </div>

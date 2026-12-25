@@ -1,4 +1,4 @@
-import { LEBAR, TINGGI, type Benda, type Halaman, type HurufTeks } from './tipe';
+import { arahDari, kertasDari, type Arah, type Benda, type Halaman, type HurufTeks } from './tipe';
 
 export type Aksi =
   | { aksi: 'tambah'; benda: Benda }
@@ -11,6 +11,7 @@ export type Aksi =
   | { aksi: 'buangBagian'; bagian: string[] }
   | { aksi: 'hurufKotak'; kunci: string; huruf: HurufTeks }
   | { aksi: 'susun'; id: string; ke: number }
+  | { aksi: 'arah'; ke: Arah }
   | { aksi: 'kembalikan' }
   | { aksi: 'usap'; titik: number[]; r: number; coretanSaja: boolean; tinggi: (b: Benda) => number }
   | { aksi: 'bidang'; kunci: string; isi: string }
@@ -39,7 +40,7 @@ export function terapkan(h: Halaman, a: Aksi): Halaman {
   const ganti = (id: string, f: (b: Benda) => Benda) => ({ ...h, benda: h.benda.map((b) => (b.id === id ? f(b) : b)) });
   switch (a.aksi) {
     case 'tambah': return { ...h, benda: [...h.benda, a.benda] };
-    case 'pindah': return ganti(a.id, (b) => ({ ...b, x: bulat(jepit(a.x, 0, LEBAR)), y: bulat(jepit(a.y, 0, TINGGI)) }));
+    case 'pindah': return ganti(a.id, (b) => ({ ...b, x: bulat(jepit(a.x, 0, kertasDari(h).w)), y: bulat(jepit(a.y, 0, kertasDari(h).h)) }));
     case 'ukur': return ganti(a.id, (b) => ({ ...b, lebar: bulat(jepit(a.lebar, 16, 480)) }));
     case 'putar': return ganti(a.id, (b) => ({ ...b, putar: bulat(((a.putar % 360) + 360) % 360) }));
     case 'ubah': return ganti(a.id, (b) => ({ ...b, ...a.isi, id: b.id, jenis: b.jenis }) as Benda);
@@ -53,6 +54,8 @@ export function terapkan(h: Halaman, a: Aksi): Halaman {
     case 'usap': return { ...h, benda: h.benda.flatMap((b) => { if (a.coretanSaja && b.jenis !== 'coretan') return [b]; const c = usap(b, a.titik, a.r, a.tinggi(b)); return habis(c) ? [] : [c]; }) };
     case 'hurufKotak': return { ...h, hurufKotak: { ...h.hurufKotak, [a.kunci]: a.huruf } };
     case 'susun': { const b = h.benda.find((x) => x.id === a.id); if (!b) return h; const benda = h.benda.filter((x) => x.id !== a.id); benda.splice(jepit(Math.round(a.ke), 0, benda.length), 0, b); return { ...h, benda }; }
+    // Isi kotak tetap, hanya letaknya mengikuti susunan arah yang baru. Benda digeser sebanding.
+    case 'arah': { if (arahDari(h) === a.ke) return h; const { arah: _, ...sisa } = h, k = kertasDari(h); return { ...sisa, ...(a.ke === 'mendatar' ? { arah: 'mendatar' as const } : {}), benda: h.benda.map((b) => ({ ...b, x: bulat((b.x * k.h) / k.w), y: bulat((b.y * k.w) / k.h) })) }; }
     case 'kembalikan': return { ...h, tanpa: [] };
     case 'bidang': return { ...h, bidang: { ...h.bidang, [a.kunci]: a.isi } };
     case 'halaman': return { ...h, ...a.isi };

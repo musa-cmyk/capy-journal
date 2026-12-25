@@ -1,6 +1,6 @@
 import type { PDFDocument, PDFImage, PDFPage } from 'pdf-lib';
 import { keGambar } from '../gambar/keGambar';
-import type { Halaman } from '../model/tipe';
+import { rasioDari, type Halaman } from '../model/tipe';
 import { kontras } from '../tema/aplikasi';
 import { imposisi, letakIsi, letakSampul, LEBIHAN, punggung, warnaSampul, type Ukuran } from './buku';
 import { lebarGambar } from './pdf';
@@ -17,7 +17,7 @@ const tanam = async (pdf: PDFDocument, b: Blob) => pdf.embedJpg(await b.arrayBuf
 /** Menaruh gambar dengan ukuran mm yang dihitung dari pojok kiri atas halaman. */
 const taruh = (p: PDFPage, g: PDFImage, k: Kotak) => p.drawImage(g, { x: k.x * PT, y: p.getHeight() - (k.y + k.tinggi) * PT, width: k.lebar * PT, height: k.tinggi * PT });
 async function taruhSampul(pdf: PDFDocument, p: PDFPage, h: Halaman, k: Kotak, gambar: Gambar) {
-  const { clip, endPath, popGraphicsState, pushGraphicsState, rectangle, rgb } = await import('pdf-lib'), l = letakSampul(k.lebar, k.tinggi), c = warnaSampul(h), kotak = [k.x * PT, p.getHeight() - (k.y + k.tinggi) * PT, k.lebar * PT, k.tinggi * PT] as const;
+  const { clip, endPath, popGraphicsState, pushGraphicsState, rectangle, rgb } = await import('pdf-lib'), l = letakSampul(k.lebar, k.tinggi, rasioDari(h)), c = warnaSampul(h), kotak = [k.x * PT, p.getHeight() - (k.y + k.tinggi) * PT, k.lebar * PT, k.tinggi * PT] as const;
   p.drawRectangle({ x: kotak[0], y: kotak[1], width: kotak[2], height: kotak[3], color: rgb(...([1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as [number, number, number])) });
   p.pushOperators(pushGraphicsState(), rectangle(...kotak), clip(), endPath());
   taruh(p, await tanam(pdf, await gambar(h, lebarGambar(l.lebar))), { x: k.x + l.x, y: k.y + l.y, lebar: l.lebar, tinggi: l.tinggi });
@@ -32,7 +32,7 @@ export async function buatPdfIsi(isi: (Halaman | null)[], u: Ukuran, judul: stri
     const h = isi[i];
     if (!h) return;
     maju(++ke, n);
-    const l = letakIsi(u, i % 2 ? 'kiri' : 'kanan');
+    const l = letakIsi(u, i % 2 ? 'kiri' : 'kanan', rasioDari(h));
     taruh(p, await tanam(pdf, await gambar(h, lebarGambar(l.lebar))), { ...l, x: l.x + geser });
   };
   if (u.jilid === 'staples') for (const [kiri, kanan] of imposisi(isi.length)) { const p = pdf.addPage([2 * u.lebar * PT, u.tinggi * PT]); await satu(p, kiri, 0); await satu(p, kanan, u.lebar); }
@@ -75,7 +75,7 @@ export async function buatPdfSampul(depan: Halaman, belakang: Halaman, jumlah: n
 export async function buatPdfBaca(depan: Halaman, isi: (Halaman | null)[], belakang: Halaman, u: Ukuran, judul: string, maju: Maju = () => {}, gambar: Gambar = keGambar): Promise<Blob> {
   const pdf = await mulai(judul), ada = isi.flatMap((h) => (h ? [h] : [])), ukuran: [number, number] = [u.lebar * PT, u.tinggi * PT], penuh = { x: 0, y: 0, lebar: u.lebar, tinggi: u.tinggi }, kecil: Gambar = (h, w) => gambar(h, Math.min(w, 1400));
   await taruhSampul(pdf, pdf.addPage(ukuran), depan, penuh, kecil);
-  for (const [i, h] of ada.entries()) { maju(i + 1, ada.length); const l = letakIsi({ ...u, jilid: 'staples' }, 'kanan'); taruh(pdf.addPage(ukuran), await tanam(pdf, await kecil(h, lebarGambar(l.lebar))), { ...l, x: (u.lebar - l.lebar) / 2 }); }
+  for (const [i, h] of ada.entries()) { maju(i + 1, ada.length); const l = letakIsi({ ...u, jilid: 'staples' }, 'kanan', rasioDari(h)); taruh(pdf.addPage(ukuran), await tanam(pdf, await kecil(h, lebarGambar(l.lebar))), { ...l, x: (u.lebar - l.lebar) / 2 }); }
   await taruhSampul(pdf, pdf.addPage(ukuran), belakang, penuh, kecil);
   return jadi(pdf);
 }

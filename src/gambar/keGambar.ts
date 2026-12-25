@@ -16,7 +16,7 @@ import dancing from '@fontsource/dancing-script/files/dancing-script-latin-600-n
 import pacifico from '@fontsource/pacifico/files/pacifico-latin-400-normal.woff2?url';
 import mesin from '@fontsource/special-elite/files/special-elite-latin-400-normal.woff2?url';
 import { createElement } from 'react';
-import { TINGGI, LEBAR, type Halaman, type HurufTeks } from '../model/tipe';
+import { rasioDari, type Halaman, type HurufTeks } from '../model/tipe';
 import { ambilFoto, fotoDipakai } from '../simpan/gudang';
 import { HalamanSvg } from './HalamanSvg';
 
@@ -36,7 +36,7 @@ export async function keKanvas(h: Halaman, lebarPx: number): Promise<HTMLCanvasE
   const [{ renderToStaticMarkup }, css] = await Promise.all([import('react-dom/server'), gayaHuruf(h)]);
   const foto = new Map<string, string>();
   for (const id of fotoDipakai(h)) { const f = await ambilFoto(id); if (f) foto.set(id, await keData(f.blob)); }
-  const w = Math.round(lebarPx), t = Math.round((w * TINGGI) / LEBAR);
+  const w = Math.round(lebarPx), t = Math.round(w / rasioDari(h));
   const svg = renderToStaticMarkup(createElement(HalamanSvg, { halaman: h, foto: (id: string) => foto.get(id) })).replace('width="100%"', `width="${w}" height="${t}"`).replace('<defs>', `<style>${css}</style><defs>`);
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   try {

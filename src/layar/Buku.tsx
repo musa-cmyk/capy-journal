@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { bulanTahun, t } from '../bahasa';
-import { BATAS_STAPLES, belakangOtomatis, BUKU_BAKU, JILID, pilihIsi, punggung, sampulOtomatis, susunBuku, UKURAN_BUKU, type Buku, type Ukuran } from '../cetak/buku';
+import { arahBuku, BATAS_STAPLES, belakangOtomatis, BUKU_BAKU, JILID, pilihIsi, punggung, sampulOtomatis, susunBuku, UKURAN_BUKU, type Buku, type Ukuran } from '../cetak/buku';
 import { buatPdfBaca, buatPdfIsi, buatPdfSampul } from '../cetak/pdfBuku';
 import { jepitUkuran } from '../cetak/tataLetak';
 import { daftarHalaman, daftarJurnal, daftarSampul } from '../simpan/gudang';
@@ -19,12 +19,12 @@ export function LayarBuku() {
   const judul = b.judul.trim() || (s.nama ? t('buku.judulAwal', { nama: s.nama }) : t('buku.judulTanpa')), penulis = b.penulis.trim() || s.nama;
   const susunan = useMemo(() => {
     if (!d) return null;
-    const terpilih = pilihIsi(d.halaman, b), otomatis = sampulOtomatis({ judul, penulis, tema: terpilih[0]?.tema ?? 'piknik', maskot: s.maskot }), depan = d.sampul.find((x) => x.id === b.depan) ?? otomatis, belakang = belakangOtomatis(depan);
-    return { terpilih, otomatis, depan, polos: belakang, belakang: d.sampul.find((x) => x.id === b.belakang) ?? belakang, isi: susunBuku(terpilih, d.sampul, { ...b, judul, penulis }) };
+    const terpilih = pilihIsi(d.halaman, b), arah = arahBuku(terpilih, b), otomatis = sampulOtomatis({ judul, penulis, tema: terpilih[0]?.tema ?? 'piknik', maskot: s.maskot, arah }), depan = d.sampul.find((x) => x.id === b.depan) ?? otomatis, belakang = belakangOtomatis(depan, arah);
+    return { arah, terpilih, otomatis, depan, polos: belakang, belakang: d.sampul.find((x) => x.id === b.belakang) ?? belakang, isi: susunBuku(terpilih, d.sampul, { ...b, judul, penulis }) };
   }, [d, s.buku, s.nama, s.maskot, s.bahasa]);
   if (!d || !susunan) return <main className="layar" />;
   if (!d.halaman.length) return <main className="layar"><Kepala judul={t('buku.judul')} ke="/cetak" /><p className="kartu">{t('buku.kosong')}</p></main>;
-  const { terpilih, otomatis, depan, polos, belakang, isi } = susunan, [lebar, tinggi] = b.ukuran === 'bebas' ? [b.l, b.t] : UKURAN_BUKU[b.ukuran] ?? UKURAN_BUKU.A5!, u: Ukuran = { lebar, tinggi, jilid: b.jilid }, staples = b.jilid === 'staples';
+  const { arah, terpilih, otomatis, depan, polos, belakang, isi } = susunan, [pendek, panjang] = UKURAN_BUKU[b.ukuran] ?? UKURAN_BUKU.A5!, [lebar, tinggi] = b.ukuran === 'bebas' ? [b.l, b.t] : arah === 'mendatar' ? [panjang, pendek] : [pendek, panjang], u: Ukuran = { lebar, tinggi, jilid: b.jilid }, staples = b.jilid === 'staples';
   const tahun = [...new Set(d.halaman.map((h) => h.tanggal.slice(0, 4)))], bulan = [...new Set(d.halaman.map((h) => h.tanggal.slice(0, 7)))], siap = isi.length > 0 && !maju;
   const kerjakan = async (akhiran: string, f: (m: (i: number, n: number) => void) => Promise<Blob>) => { aturMaju(t('cetak.siapkan')); try { await unduh(await f((i, n) => aturMaju(t('cetak.proses', { i, n }))), `${berkas(judul)}-${akhiran}.pdf`); bunyi('simpan'); } catch { kabari(t('cetak.gagal')); } aturMaju(''); };
   return (
@@ -54,8 +54,10 @@ export function LayarBuku() {
           <section className="kartu susun">
             <div><span className="judul-kecil">{t('buku.ukuran')}</span><Pilihan label={t('buku.ukuran')} nilai={b.ukuran} ubah={(x) => ubah({ ukuran: x })} daftar={[...Object.keys(UKURAN_BUKU).map((x) => [x, x] as const), ['bebas', t('cetak.bebas')]]} /></div>
             {b.ukuran === 'bebas' && <div className="dua">{(['l', 't'] as const).map((x) => <label key={x}>{t(x === 'l' ? 'cetak.lebar' : 'cetak.tinggi')}<input className="isian" type="number" inputMode="numeric" min={50} max={600} value={bebas[x]} onChange={(e) => aturBebas({ ...bebas, [x]: e.target.value })} onBlur={() => { const n = nomor(bebas[x]); aturBebas({ ...bebas, [x]: String(n) }); ubah({ [x]: n }); }} /></label>)}</div>}
+            {b.ukuran !== 'bebas' && <div><span className="judul-kecil">{t('buku.arah')}</span><Pilihan label={t('buku.arah')} nilai={arah} ubah={(x) => ubah({ arah: x })} daftar={[['tegak', t('cetak.tegak')], ['mendatar', t('cetak.mendatar')]]} /></div>}
             <div><span className="judul-kecil">{t('buku.jilid')}</span><Pilihan label={t('buku.jilid')} nilai={b.jilid} ubah={(jilid) => ubah({ jilid })} daftar={JILID.map((x) => [x, t(`jilid.${x}`)] as const)} /></div>
             <p className="kecil">{t(`jilidInfo.${b.jilid}`, { n: punggung(isi.length, b.jilid).toLocaleString(s.bahasa || 'id') })}</p>
+            {staples && lebar > tinggi && <p className="kecil">{t('buku.datarStaples', { n: lebar * 2 })}</p>}
             {staples && isi.length > BATAS_STAPLES && <p className="ingat">{t('buku.terlaluTebal')}</p>}
             <Saklar label={t('buku.potong')} nilai={b.potong} ubah={(v) => ubah({ potong: v })} /><p className="kecil">{t('buku.potongInfo')}</p>
           </section>

@@ -12,15 +12,16 @@ test('musik menyala pada sentuhan pertama, bisa dimatikan, dan pilihannya diinga
   await p.reload(); await p.getByRole('switch', { name: 'Efek suara' }).click(); expect(await musik()).toBe('mati');
 });
 test('semua layar tidak bergeser ke samping dan tombolnya cukup besar, di 360 dan 1440 px, dalam dua bahasa', async ({ page: p }) => {
-  await masuk(p); await halamanBaru(p, 'Kolase'); await tersimpan(p); const editor = p.url().split('#/')[1]!;
+  await masuk(p); for (const s of ['Foto', 'Pita', 'Maskot', 'Label besar']) { await p.goto('./#/sampul'); await p.locator('.kisi-halaman button', { hasText: s }).first().click(); await expect(p.locator('.sunting')).toBeVisible(); }
+  await halamanBaru(p, 'Kolase'); await tersimpan(p); const editor = p.url().split('#/')[1]!;
   for (const b of ['Bahasa Indonesia', 'English']) {
     await p.goto('./#/bahasa'); await p.getByRole('button', { name: b }).click();
     for (const [w, h] of [[360, 640], [1440, 900]] as const) {
       await p.setViewportSize({ width: w, height: h });
       for (const r of [...RUTE, editor]) {
         await p.goto(`./#/${r}`); await p.waitForTimeout(120);
-        const m = await p.evaluate(() => ({ geser: document.documentElement.scrollWidth - innerWidth, kecil: [...document.querySelectorAll('button,a,select,input:not([type=range]):not([hidden])')].filter((e) => { const k = e.getBoundingClientRect(), g = getComputedStyle(e); return k.width > 0 && g.pointerEvents !== 'none' && g.opacity !== '0' && !e.closest('p,.saklar') && (k.width < 43.5 || k.height < 43.5); }).map((e) => e.outerHTML.slice(0, 90)) }));
-        expect(m, `${b} ${w} ${r}`).toEqual({ geser: 0, kecil: [] });
+        const m = await p.evaluate(() => ({ geser: document.documentElement.scrollWidth - innerWidth, keluar: [...document.querySelectorAll('.kartu,.tombol,.isian,select')].filter((e) => !e.closest('.pilih-sampul,.tema-template,.pilih-huruf,.deret-alat') && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.outerHTML.slice(0, 90)), kecil: [...document.querySelectorAll('button,a,select,input:not([type=range]):not([hidden])')].filter((e) => { const k = e.getBoundingClientRect(), g = getComputedStyle(e); return k.width > 0 && g.pointerEvents !== 'none' && g.opacity !== '0' && !e.closest('p,.saklar') && (k.width < 43.5 || k.height < 43.5); }).map((e) => e.outerHTML.slice(0, 90)) }));
+        expect(m, `${b} ${w} ${r}`).toEqual({ geser: 0, keluar: [], kecil: [] });
       }
     }
   }

@@ -1,7 +1,7 @@
 import { PDFDocument } from 'pdf-lib';
 import { beforeAll, expect, test } from 'vitest';
 import { aturBahasa, bulanTahun as namaBulan } from '../src/bahasa';
-import { belakangOtomatis, BUKU_BAKU, imposisi, letakIsi, letakSampul, pilihIsi, punggung, sampulOtomatis, susunBuku, UKURAN_BUKU, warnaSampul } from '../src/cetak/buku';
+import { arahBuku, belakangOtomatis, BUKU_BAKU, imposisi, letakIsi, letakSampul, pilihIsi, punggung, sampulOtomatis, susunBuku, UKURAN_BUKU, warnaSampul } from '../src/cetak/buku';
 import { buatPdfBaca, buatPdfIsi, buatPdfSampul } from '../src/cetak/pdfBuku';
 import { halamanBaru, jadiSampul } from '../src/model/baku';
 import type { Halaman } from '../src/model/tipe';
@@ -42,7 +42,7 @@ test('sampul menutup bidangnya; jika bentuk kertasnya jauh berbeda, sampul tetap
   for (const [w, h] of [[200, 200], [80, 300]] as const) { const l = letakSampul(w, h); expect(l.penuh).toBe(false); expect(l.x).toBeGreaterThanOrEqual(-0.001); expect(l.y).toBeGreaterThanOrEqual(-0.001); expect(l.lebar).toBeLessThanOrEqual(w + 0.001); expect(l.tinggi).toBeLessThanOrEqual(h + 0.001); }
 });
 test('ukuran PDF isi dan sampul sesuai milimeter untuk tiap jilid', async () => {
-  const isi = [hal('2026-01-01'), null, hal('2026-01-02'), hal('2026-01-03')], d = sampulOtomatis({ judul: 'A', penulis: 'B', tema: 'laut', maskot: 'capy' }), b = belakangOtomatis(d), a5 = { lebar: 148, tinggi: 210 }, tulis = async () => null;
+  const isi = [hal('2026-01-01'), null, hal('2026-01-02'), hal('2026-01-03')], d = sampulOtomatis({ judul: 'A', penulis: 'B', tema: 'laut', maskot: 'capy', arah: 'tegak' }), b = belakangOtomatis(d, 'tegak'), a5 = { lebar: 148, tinggi: 210 }, tulis = async () => null;
   expect(await ukuran(await buatPdfIsi(isi, { ...a5, jilid: 'staples' }, 'A', undefined, gambar))).toEqual([[296, 210], [296, 210]]);
   expect(await ukuran(await buatPdfIsi(isi, { ...a5, jilid: 'lem' }, 'A', undefined, gambar))).toEqual(Array(4).fill([148, 210]));
   expect(await ukuran(await buatPdfSampul(d, b, 80, { ...a5, jilid: 'staples' }, 'A', false, gambar, tulis))).toEqual([[296, 210]]);
@@ -50,4 +50,10 @@ test('ukuran PDF isi dan sampul sesuai milimeter untuk tiap jilid', async () => 
   expect(await ukuran(await buatPdfSampul(d, b, 80, { ...a5, jilid: 'spiral' }, 'A', false, gambar, tulis))).toEqual([[148, 210], [148, 210]]);
   expect(await ukuran(await buatPdfBaca(d, isi, b, { ...a5, jilid: 'lem' }, 'A', undefined, gambar))).toHaveLength(5);
   expect(punggung(80, 'lem')).toBe(4); expect(punggung(80, 'staples')).toBe(0); expect(warnaSampul(b)).toBe('#7cbdec'); expect(warnaSampul({ ...d, alas: { warna: '#112233', motif: '#ffffff', pola: 'polos' } })).toBe('#112233');
+});
+test('buku mengikuti arah halaman yang terbanyak, dan bisa ditentukan sendiri', () => {
+  const d = hal('2026-01-01', { arah: 'mendatar' }), e = hal('2026-01-02', { arah: 'mendatar' }), f = hal('2026-01-03');
+  expect(arahBuku([d, e, f], { arah: '' })).toBe('mendatar'); expect(arahBuku([d, f], { arah: '' })).toBe('tegak'); expect(arahBuku([f], { arah: 'mendatar' })).toBe('mendatar');
+  expect(susunBuku([d, e], [], BUKU_BAKU)[0]!.arah).toBe('mendatar'); expect(susunBuku([f], [], BUKU_BAKU)[0]!.arah).toBeUndefined();
+  for (const [lebar, tinggi] of [[210, 148], [148, 210]] as const) for (const r of [440 / 320, 320 / 440]) { const l = letakIsi({ lebar, tinggi, jilid: 'lem' }, 'kiri', r); expect(l.lebar / l.tinggi).toBeCloseTo(r, 5); expect(l.x).toBeGreaterThan(0); expect(l.x + l.lebar).toBeLessThan(lebar); expect(l.y + l.tinggi).toBeLessThan(tinggi); }
 });

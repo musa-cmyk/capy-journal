@@ -21,6 +21,10 @@ Dibuat oleh **musa-cmyk · Ruang Digital** · [Dukung pengembangan](https://sawe
 
 ## Tema dan maskot
 
+| Sampul buatan sendiri | Jadikan buku | Template mendatar |
+|:---:|:---:|:---:|
+| <img src="docs/gambar/sampul.webp" width="220" alt="Layar sampul berisi dua sampul buatan sendiri dan pilihan template sampul"> | <img src="docs/gambar/buku.webp" width="220" alt="Buku terbuka dua halaman yang bisa dibolak-balik"> | <img src="docs/gambar/mendatar.webp" width="220" alt="Delapan template dalam bentuk mendatar"> |
+
 | Foto, sticky note, dan washi | Tema Malam | Dua belas maskot |
 |:---:|:---:|:---:|
 | <img src="docs/gambar/tempelan.webp" width="220" alt="Halaman berisi foto berbingkai film dan perangko, sticky note, dan pita washi"> | <img src="docs/gambar/malam.webp" width="220" alt="Beranda dengan tema Malam dan maskot kucing"> | <img src="docs/gambar/maskot.webp" width="220" alt="Layar pilih maskot"> |
@@ -34,7 +38,9 @@ Dibuat oleh **musa-cmyk · Ruang Digital** · [Dukung pengembangan](https://sawe
 | Hiasan | 20 stiker, 12 maskot hewan, 24 pita washi, 8 bentuk sticky note, tulisan dengan 15 huruf, coretan |
 | Foto | Dipotong, diberi 8 bingkai, atau dihapus latarnya lalu diberi garis putus-putus dan efek tepi lain |
 | Coretan jadi teks | Tulisan tangan dibaca di perangkat, lalu diganti dengan huruf pilihan |
-| Template | 8 susunan, masing-masing bisa memakai 8 tema |
+| Template | 8 susunan dan halaman kosong, tegak atau mendatar, masing-masing bisa memakai 8 tema. Arahnya bisa diganti kapan saja |
+| Sampul | 6 template sampul dengan warna dan motif pilihan sendiri, atau dari halaman yang sudah ada. Dipasang di jurnal, di buku, atau sebelum halaman pilihan |
+| Buku | A5, B5, A4, F4, atau ukuran bebas, dengan jilid staples, lem, atau spiral. Bisa dibolak-balik di layar, lalu diunduh sebagai PDF isi, PDF sampul, dan PDF untuk dibaca |
 | Tampilan aplikasi | 6 tema siap pakai atau warna, pola, dan huruf buatan sendiri |
 | Suasana | 3 musik latar yang menyala otomatis, musik milik sendiri, latar bergerak, dan efek suara. Volumenya bisa diatur dan semuanya bisa dimatikan |
 | Menghapus | Penghapus dengan ukuran yang bisa diatur, atau pilih sendiri bagian yang dihapus |
@@ -45,7 +51,7 @@ Dibuat oleh **musa-cmyk · Ruang Digital** · [Dukung pengembangan](https://sawe
 
 Fotonya tidak pernah diunggah. Alat penghapus latar dan pembaca tulisan diunduh sekali saat pertama dipakai, lalu bekerja di perangkat.
 
-Yang sedang disiapkan: menyusun halaman menjadi buku, aplikasi Android dan laptop, bahasa lain, rekap setahun dalam bentuk video, dan penyimpanan di Google Drive milik pemakai.
+Yang sedang disiapkan: aplikasi Android dan laptop, bahasa lain, rekap setahun dalam bentuk video, dan penyimpanan di Google Drive milik pemakai.
 
 ## Memasang di layar utama
 

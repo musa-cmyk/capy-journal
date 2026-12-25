@@ -45,3 +45,11 @@ test('kabar penting muncul sekali di beranda', async ({ page: p }) => {
   await p.route('**/info.json', (r) => r.fulfill({ json: { announcements: [{ id: 'x', type: 'penting', title: 'Penting sekali', body: 'Isi', date: '2026-12-25' }] } })); await p.evaluate(() => localStorage.removeItem('capy-journal:kabar')); await p.goto('./#/'); await p.reload();
   await p.locator('dialog').getByRole('button', { name: 'Tutup' }).last().click(); await expect(p.locator('dialog')).toHaveCount(0); await p.reload(); await expect(p.locator('.lonceng')).toBeVisible(); await expect(p.locator('dialog')).toHaveCount(0);
 });
+test('template dan kanvas kosong mendatar: menghias, ganti arah tanpa kehilangan isi, lalu dicetak mendatar', async ({ page: p }) => {
+  const bentuk = () => p.locator('.sunting').evaluate((e) => e.clientWidth / e.clientHeight);
+  await p.goto('./#/template'); await p.getByRole('button', { name: 'Mendatar' }).click(); await p.getByRole('button', { name: 'Mulai dari halaman kosong' }).click(); await expect(p.locator('.sunting')).toBeVisible(); expect(await bentuk()).toBeCloseTo(440 / 320, 1);
+  await p.getByRole('button', { name: 'Stiker matahari' }).click(); const k = (await p.locator('.sunting').boundingBox())!, s = (await p.locator('.sunting [data-benda]').boundingBox())!; await p.mouse.move(s.x + s.width / 2, s.y + s.height / 2); await p.mouse.down(); await p.mouse.move(k.x + k.width * 0.9, k.y + k.height / 2, { steps: 6 }); await p.mouse.up(); await tersimpan(p);
+  expect(Number((await p.locator('.sunting [data-benda]').getAttribute('transform'))!.match(/translate\(([\d.]+)/)![1])).toBeGreaterThan(330);
+  await halamanBaru(p, 'Kolase'); await judul(p, 'Diputar', '2026-07-03'); expect(await bentuk()).toBeCloseTo(320 / 440, 1); await p.getByRole('button', { name: 'Mendatar' }).click(); expect(await bentuk()).toBeCloseTo(440 / 320, 1); await expect(p.locator('.sunting')).toContainText('Diputar'); await tersimpan(p); await p.reload(); await expect(p.locator('.sunting')).toContainText('Diputar'); expect(await bentuk()).toBeCloseTo(440 / 320, 1);
+  await p.goto('./#/buku'); expect((await ukuran(p, 'PDF isi')).hal[0]).toEqual([420, 148]); await p.goto('./#/cetak'); await p.reload(); expect((await ukuran(p, 'Simpan PDF')).hal).toEqual([[297, 210]]);
+});
