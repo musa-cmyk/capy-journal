@@ -21,7 +21,7 @@ export function Lainnya() {
         <p>{t('tentang.isi')}</p>
         <p>{t('tentang.oleh')} <a href="https://github.com/musa-cmyk" target="_blank" rel="noreferrer">musa-cmyk · Ruang Digital</a></p>
         <a className="tombol lembut" href="https://saweria.co/pixeldev" target="_blank" rel="noreferrer"><Ikon n="hati" />{t('tentang.dukung')}</a>
-        <p className="kecil tautan"><a href={REPO} target="_blank" rel="noreferrer">{t('tentang.kode')}</a><a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noreferrer">{t('tentang.lisensi')}</a><a href={`${REPO}/blob/main/LISENSI-PUSTAKA.md`} target="_blank" rel="noreferrer">{t('tentang.pustaka')}</a></p>
+        <p className="kecil tautan"><a href={REPO} target="_blank" rel="noreferrer">{t('tentang.kode')}</a><a href={`${import.meta.env.BASE_URL}privasi.html`} target="_blank" rel="noreferrer">{t('tentang.privasi')}</a><a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noreferrer">{t('tentang.lisensi')}</a><a href={`${REPO}/blob/main/LISENSI-PUSTAKA.md`} target="_blank" rel="noreferrer">{t('tentang.pustaka')}</a></p>
       </section>
       {tanya && <Tanya pesan={t('masuk.keluarTanya')} ya={t('masuk.keluar')} tutup={() => aturTanya(false)} jalankan={keluar} />}
     </main>

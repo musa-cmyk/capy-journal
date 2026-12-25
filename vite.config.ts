@@ -11,7 +11,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['ikon.svg', 'ikon-180.png'],
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,txt}'], maximumFileSizeToCacheInBytes: 4_000_000 },
+      workbox: { navigateFallbackDenylist: [/privasi\.html$/], globPatterns: ['**/*.{js,css,html,svg,png,woff2,txt}'], maximumFileSizeToCacheInBytes: 4_000_000 },
       manifest: {
         name: 'Capy Journal', short_name: 'Capy Journal', description: 'Jurnal yang kamu hias sendiri',
         lang: 'id', start_url: '/capy-journal/', scope: '/capy-journal/', display: 'standalone',

@@ -328,5 +328,6 @@
   "musik.milikInfo": "Pilih berkas lagu dari perangkatmu, misalnya MP3 atau M4A, paling besar 40 MB. Lagunya hanya tersimpan di perangkat ini dan tidak ikut di berkas cadangan.",
   "musik.gagal": "\"{nama}\" tidak bisa diputar. Coba berkas MP3 atau M4A lain.",
   "musik.besar": "\"{nama}\" lebih besar dari 40 MB.",
-  "musik.hapusTanya": "Hapus \"{nama}\" dari aplikasi? Berkas aslinya tidak ikut terhapus."
+  "musik.hapusTanya": "Hapus \"{nama}\" dari aplikasi? Berkas aslinya tidak ikut terhapus.",
+  "tentang.privasi": "Kebijakan privasi"
 }

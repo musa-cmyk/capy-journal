@@ -328,5 +328,6 @@
   "musik.milikInfo": "Choose a music file from your device, such as MP3 or M4A, up to 40 MB. It stays on this device and is not included in backups.",
   "musik.gagal": "\"{nama}\" cannot be played. Try another MP3 or M4A file.",
   "musik.besar": "\"{nama}\" is larger than 40 MB.",
-  "musik.hapusTanya": "Remove \"{nama}\" from the app? The original file is not deleted."
+  "musik.hapusTanya": "Remove \"{nama}\" from the app? The original file is not deleted.",
+  "tentang.privasi": "Privacy policy"
 }
