@@ -26,7 +26,7 @@ export function Lainnya() {
         <div className="wajah"><Maskot hewan="capy" /></div>
         <h2>Capy Journal</h2><p className="kecil">{t('tentang.versi', { v: __VERSI__ })}</p>
         <p>{t('tentang.isi')}</p>
-        <p>{t('tentang.oleh')} <a href="https://github.com/musa-cmyk" target="_blank" rel="noreferrer">musa-cmyk · Ruang Digital</a></p>
+        <p>{t('tentang.oleh')} <a href="https://github.com/musa-cmyk" target="_blank" rel="noreferrer">musa-cmyk</a> · <a href="https://ruangdigital-id.vercel.app/" target="_blank" rel="noreferrer">Ruang Digital</a></p>
         <button type="button" className="tombol" onClick={() => void bagikan()}><Ikon n="bagikan" />{t('bagikan.tombol')}</button>
         <a className="tombol lembut" href={donasi} target="_blank" rel="noreferrer"><Ikon n="hati" />{t('tentang.dukung')}</a>
         <p className="kecil tautan"><a href={REPO} target="_blank" rel="noreferrer">{t('tentang.kode')}</a><a href={`${import.meta.env.BASE_URL}privasi.html`} target="_blank" rel="noreferrer">{t('tentang.privasi')}</a><a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noreferrer">{t('tentang.lisensi')}</a><a href={`${REPO}/blob/main/LISENSI-PUSTAKA.md`} target="_blank" rel="noreferrer">{t('tentang.pustaka')}</a></p>
